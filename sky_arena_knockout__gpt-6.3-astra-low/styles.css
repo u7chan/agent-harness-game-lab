@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#000;color:white;font:bold 16px system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block;touch-action:none;image-rendering:pixelated}
+button{touch-action:manipulation;min-width:44px;min-height:44px;font:inherit;color:white;background:#152452;border:3px solid #ffe498;border-radius:12px;box-shadow:0 4px #091439;cursor:pointer}
+button:active{transform:translateY(3px)}
+[hidden]{display:none!important}
+#screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#09153899;text-align:center}
+#screen.title{justify-content:space-between;background:linear-gradient(#081851ab,transparent 33%,transparent 66%,#071548ed 92%),url(arena.png) center bottom/auto 108% no-repeat,#23caff}
+header{padding-top:calc(4vh + env(safe-area-inset-top));text-shadow:0 3px #081748}
+b{letter-spacing:4px;font-size:14px}
+h1{margin:4px 0;font-size:min(9vw,6vh);font-weight:1000;letter-spacing:-.06em;-webkit-text-stroke:5px #101846;paint-order:stroke fill;text-shadow:0 5px #101846}
+span{color:#ffdc55}
+section{padding:15px 10px calc(22px + env(safe-area-inset-bottom));text-shadow:0 2px 3px #08133b}
+p{line-height:1.6;margin:0 0 12px;font-size:clamp(13px,2vh,17px)}
+#start{background:linear-gradient(#ffe875 48%,#ffbd32 50%);color:#231744;width:min(78vw,310px);font-size:21px;height:56px;border-color:#fff4ae;box-shadow:0 5px #ac4b22,0 8px #151544,0 0 0 4px #151544}
+small{display:block;margin-top:18px;font-size:12px}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:min(94%,490px)}
+strong{background:#111d50ee;border:2px solid #ffda88;border-radius:10px;flex:1;text-align:center;padding:10px 0;font-size:clamp(12px,3.6vw,17px);white-space:pre}
+#actions{position:fixed;right:calc(6% + env(safe-area-inset-right));bottom:calc(5% + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:end}
+#actions button{width:70px;height:70px;border-radius:50%;background:#205edb}
+#actions #hit{width:84px;height:84px;background:#c44428;font-size:20px}
+@media(min-aspect-ratio:2/3){#screen.title{background-size:cover,auto 109%;background-color:#142451}}
+@media(max-height:500px){header,b,small{display:none}#screen.title{justify-content:end}section{background:#121941cc}#actions{right:2%}}
