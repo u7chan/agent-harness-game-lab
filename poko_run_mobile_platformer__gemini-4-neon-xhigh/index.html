@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#4fb7f7">
+  <title>POKO RUN - そらのぼうけん</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="mode-title">
+    <!-- ゲーム画面エリア -->
+    <main id="stage-wrap">
+      <canvas id="game"></canvas>
+
+      <!-- 上部HUD（プレイ中・ポーズ中） -->
+      <header id="hud" aria-hidden="true">
+        <div class="hud-left">
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score">000000</span>
+          </div>
+          <div class="hud-pill hud-coins">
+            <img src="assets/coin.png" alt="" class="hud-icon">
+            <span id="hud-coins">00</span>
+          </div>
+          <div class="hud-pill hud-world">
+            <span id="hud-stage">1-1</span>
+          </div>
+          <div class="hud-pill hud-lives">
+            <img src="assets/hero_idle.png" alt="" class="hud-icon hero-icon">
+            <span id="hud-lives">×3</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill hud-time">
+            <span class="hud-label">TIME</span>
+            <span id="hud-time">300</span>
+          </div>
+          <button id="btn-mute" class="hud-btn" type="button" aria-label="サウンド切替"></button>
+          <button id="btn-pause" class="hud-btn" type="button" aria-label="ポーズ">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5"/>
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- タイトルオーバーレイ -->
+      <section id="overlay-title" class="overlay visible">
+        <div class="title-card">
+          <div class="title-badge">横スクロールアクション</div>
+          <h1 class="game-title">
+            <span class="title-en">POKO RUN</span>
+            <span class="title-ja">そらのぼうけん</span>
+          </h1>
+          <div class="stage-picker" role="group" aria-label="ステージ選択">
+            <button class="stage-chip active" type="button" data-stage="0">1-1 みどりの丘</button>
+            <button class="stage-chip" type="button" data-stage="1">1-2 夕焼けの谷</button>
+            <button class="stage-chip" type="button" data-stage="2">1-3 雲のハイウェイ</button>
+          </div>
+          <button id="btn-start" class="primary-btn" type="button">
+            <span>▶ あそぶ</span>
+          </button>
+          <div class="hint-line">
+            <span class="hint-touch">◀▶ いどう ／ B ダッシュ ／ A ジャンプ</span>
+            <span class="hint-pc">PC: ←→ / AD 移動・Shift ダッシュ・Space ジャンプ</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ポーズオーバーレイ -->
+      <section id="overlay-pause" class="overlay">
+        <div class="modal-card">
+          <h2 class="modal-title">いちじていし</h2>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn" type="button">▶ つづける</button>
+            <button id="btn-restart" class="secondary-btn" type="button">↺ やりなおす</button>
+            <button id="btn-to-title" class="secondary-btn" type="button">⌂ タイトルへ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ステージクリア / 全クリア / ゲームオーバー -->
+      <section id="overlay-result" class="overlay">
+        <div class="modal-card">
+          <div id="result-badge" class="result-badge">STAGE CLEAR!</div>
+          <h2 id="result-title" class="modal-title">クリア！</h2>
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="result-score" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">BEST</span>
+              <span id="result-best" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">COIN</span>
+              <span id="result-coins" class="stat-val">0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-result-primary" class="primary-btn" type="button">つぎのステージへ ▶</button>
+            <button id="btn-result-title" class="secondary-btn" type="button">⌂ タイトルへ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 横画面用オーバーレイタッチUI（CSSで切替） -->
+      <div id="touch-controls-landscape" class="touch-layer" aria-hidden="true">
+        <div class="pad-left" data-dpad>
+          <div class="dpad-btn dpad-left" data-btn="left"><span>◀</span></div>
+          <div class="dpad-btn dpad-right" data-btn="right"><span>▶</span></div>
+        </div>
+        <div class="pad-right">
+          <button class="action-btn btn-dash" type="button" data-btn="dash">
+            <span class="ab-main">B</span>
+            <span class="ab-sub">DASH</span>
+          </button>
+          <button class="action-btn btn-jump" type="button" data-btn="jump">
+            <span class="ab-main">A</span>
+            <span class="ab-sub">JUMP</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 縦画面用モバイルコントローラーデッキ -->
+    <footer id="controller-deck" class="touch-layer" aria-label="タッチコントローラー">
+      <div class="deck-inner">
+        <div class="pad-left" data-dpad>
+          <div class="dpad-btn dpad-left" data-btn="left"><span>◀</span></div>
+          <div class="dpad-btn dpad-right" data-btn="right"><span>▶</span></div>
+        </div>
+        <div class="deck-center">
+          <img src="assets/hero_jump.png" alt="" class="deck-mascot">
+          <div class="deck-label">POKO</div>
+        </div>
+        <div class="pad-right">
+          <button class="action-btn btn-dash" type="button" data-btn="dash">
+            <span class="ab-main">B</span>
+            <span class="ab-sub">DASH</span>
+          </button>
+          <button class="action-btn btn-jump" type="button" data-btn="jump">
+            <span class="ab-main">A</span>
+            <span class="ab-sub">JUMP</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
