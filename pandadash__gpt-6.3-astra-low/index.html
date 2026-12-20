@@ -1,0 +1,166 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>PANDA DASH | 風車の谷</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#20c6e3;color:white;font:bold 18px Arial,sans-serif;overflow:hidden}
+canvas{width:100%;height:100%;position:fixed}
+header,footer{position:fixed;display:flex;align-items:center;gap:10px;left:max(5%,env(safe-area-inset-left));right:max(5%,env(safe-area-inset-right))}
+header{top:max(4%,env(safe-area-inset-top))}
+footer{bottom:max(6%,env(safe-area-inset-bottom))}
+button,header span{border:3px solid #fff9db;background:#12345bea;color:white;border-radius:18px;box-shadow:0 4px #15314c99;font:inherit;cursor:pointer;display:grid;place-items:center}
+header span{border:0;padding:6px 13px;height:40px;border-radius:24px;display:flex;gap:8px}
+button,i{background:var(--hud) no-repeat;background-size:320% 320%;background-position:var(--x,3.5%) var(--y,3.8%);border:none;box-shadow:none;padding:0}
+:root{--hud:url("hud.png")}
+i{width:clamp(19px,6vw,26px);aspect-ratio:1;--y:97%}
+#life{gap:2px}
+.empty{filter:grayscale(1);opacity:.5}
+#right,.coin,#sound[aria-pressed=true]{--x:50%}
+#jump,#pause{--x:96%}
+header button{width:48px;height:48px;--y:50%}
+#sound,#jump{margin-left:auto}
+footer button{height:clamp(64px,18vmin,96px);aspect-ratio:1}
+#jump{transform:scale(1.13)}
+@media(max-width:360px){header{gap:4px}header span{padding:5px 7px}}
+button:active,.down{translate:0 4px;filter:brightness(1.25)}
+section{position:fixed;top:35%;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+h1{font:1000 min(16vw,12vh)/.91 Arial,sans-serif;letter-spacing:-.045em;margin:0;color:#fffde3;transform:rotate(-5deg) scaleX(1.13);-webkit-text-stroke:.105em #132d51;paint-order:stroke fill;text-shadow:0 .055em #8bdfea,0 .115em #142d54;filter:drop-shadow(0 .045em #142d54)}
+b{color:#ffdc37;font-size:1.19em;text-shadow:0 .055em #ff8223,0 .115em #142d54}
+p{margin:2.6vh auto;background:#153559;padding:6px 22px;width:fit-content;font-size:clamp(13px,2.3vh,20px);letter-spacing:3px;border-radius:6px}
+#go{margin:auto;--x:96%;--y:97%;border-radius:0;width:clamp(170px,26vh,222px);text-shadow:0 2px 1px #953210;height:clamp(46px,8vh,66px);font-size:clamp(18px,3vh,25px);letter-spacing:2px}
+[hidden]{display:none}
+@media(max-height:500px){section{top:33%}p{margin:2vh auto}header{gap:5px}header span{padding:4px 8px;height:32px;font-size:15px!important}header button{width:36px;height:36px}}
+</style>
+<canvas id="game"></canvas>
+<header><span id="life"><i></i><i></i><i></i></span><span><i class="coin"></i><strong id="score">00</strong></span><button id="sound" aria-label="効果音" aria-pressed="false"></button><button hidden id="pause" aria-label="一時停止"></button></header>
+<section id="menu"><h1>PANDA<br><b>DASH</b></h1><p id="info">風車の谷</p><button id="go">スタート</button></section>
+<footer hidden id="pad"><button id="left" aria-label="左へ"></button><button id="right" aria-label="右へ"></button><button id="jump" aria-label="ジャンプ"></button></footer>
+<script>
+const c=game.getContext('2d'),sky=new Image(),hero=new Image()
+sky.src='sky.png';hero.src='poses.png'
+let W,H,S,base,cam,x,y,v,dir,t,hp,count,coins,mobs,checkpoint,grace,queue,shield,mode='title',audio,mute=false
+const ground=[[0,520],[605,430],[1140,590],[1840,320],[2280,450],[2840,200],[3150,580]]
+const ledges=[[310,115,84],[730,130,88],[890,100,158],[1330,120,82],[1500,120,148],[1950,110,90],[2380,125,84],[2560,100,156],[2910,100,80],[3310,110,86]]
+const platforms=ground.concat(ledges),keys=new Set()
+// Sprite rectangles anchored at the paws.
+const poses=[
+ [10,25,399,350],[428,25,399,350],[844,98,398,277],
+ [7,448,403,330],[425,450,398,322],[835,448,407,330],
+ [6,865,400,349],[430,835,385,366],[850,842,380,365]
+]
+let stride,landing,running
+function pose(clock){
+ if(v!==0)return v>0?7:8
+ if(landing>0)return 2
+ if(running)return 3+Math.floor(stride/17)%4
+ return clock%2.7>2.52?1:0
+}
+function spawn(){stride=landing=0;running=false;x=checkpoint||96;y=v=queue=0;dir=1;grace=.1;shield=1.2}
+function reset(){
+hp=3;count=checkpoint=t=0;spawn()
+coins=[]
+for(let [a,w,h] of ledges)for(let k=0;k<3;k++)coins.push([a+22+k*34,h+32])
+for(let a of [185,550,1080,1780,2220,2785,3095,3500])for(let k=-1;k<=1;k++)coins.push([a+k*35,a===185||a===3500?39:116-18*k*k])
+mobs=[448,890,1460,2040,2540,3400]
+update()
+}
+function update(){life.setAttribute('aria-label','残りライフ'+hp);Array.from(life.children).forEach((heart,i)=>heart.classList.toggle('empty',i>=hp));score.textContent=String(count).padStart(2,'0')}
+function beep(f){if(!audio||mute)return;let o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.18,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);o.start();o.stop(audio.currentTime+.21)}
+function state(m){
+mode=m;keys.clear();document.querySelectorAll('.down').forEach(e=>e.classList.remove('down'))
+menu.hidden=m==='play';pause.hidden=pad.hidden=!menu.hidden
+if(menu.hidden)return
+info.textContent=m==='pause'?'一時停止':(m==='win'?'クリア！':'ゲームオーバー')+'　'+count+' / 54'
+go.textContent=m==='pause'?'つづける':'もう一度'
+}
+go.onclick=()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}if(mode!=='pause')reset();state('play');beep(660)}
+pause.onclick=()=>state('pause')
+sound.onclick=()=>{mute=!mute;sound.setAttribute('aria-pressed',String(mute));beep(800)}
+function press(k){if(mode!=='play')return;keys.add(k);if(k==='jump')queue=.14}
+for(let el of pad.children){
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);el.classList.add('down');press(el.id)}
+el.onlostpointercapture=()=>{el.classList.remove('down');keys.delete(el.id)}
+}
+const codes={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump'}
+onkeydown=e=>{if(e.repeat)return;if(e.code==='Escape'&&mode==='play')state('pause')
+if(codes[e.code]){e.preventDefault();if(mode!=='play'&&e.code==='Space')go.click();else press(codes[e.code])}}
+onkeyup=e=>keys.delete(codes[e.code])
+onblur=()=>{if(mode==='play')state('pause')}
+oncontextmenu=()=>false
+function damage(){hp--;update();beep(110);if(!hp)state('lose');else spawn()}
+function step(d){
+t+=d;shield-=d;queue-=d;grace-=d
+let move=+keys.has('right')-keys.has('left')
+if(move)dir=move
+let previous=x
+x=Math.max(18,x+move*245*d)
+running=x!==previous
+stride=running?stride+Math.abs(x-previous):0
+landing-=d
+if(queue>0&&grace>0){v=565;queue=grace=0;beep(510)}
+let old=y;v-=1280*d;y+=v*d
+for(let [a,w,h=0] of platforms)if(x>a-9&&x<a+w+9&&old>=h&&y<=h&&v<=0){if(v<-160)landing=.085;y=h;v=0;grace=.1}
+if(y<-105)return damage()
+if(x>=1190&&!checkpoint){checkpoint=1190;beep(950)}
+coins=coins.filter(([a,h])=>{if(Math.abs(a-x)<25&&Math.abs(y+20-h)<32){count++;update();beep(1080);return false}return true})
+for(let i=0;i<mobs.length;i++)if(Math.abs(mobs[i]+45*Math.sin(t*2)-x)<28&&y<28&&y>-10){
+if(v<0&&old>16){mobs.splice(i,1);v=400;beep(320)}
+else if(shield<=0)return damage()
+}
+if(x>=3610){state('win');beep(1300)}
+}
+function rect(a,b,w,h,color){c.fillStyle=color;c.fillRect(Math.round(a),Math.round(b),w,h)}
+function draw(time){
+let w=innerWidth,h=innerHeight,r=Math.min(2,devicePixelRatio)
+if(game.width!==Math.round(w*r)||game.height!==Math.round(h*r)){game.width=Math.round(w*r);game.height=Math.round(h*r)}
+S=Math.min(w/380,h/370,w>h? h/390:w/380);W=w/S;H=h/S;base=Math.round(H*.74)
+cam=Math.max(0,x-W*.26)
+c.setTransform(S*r,0,0,S*r,0,0);c.imageSmoothingEnabled=false
+let bw=Math.max(W,H*1.5)
+if(sky.naturalWidth)c.drawImage(sky,-(bw-W)*(.28+.4*cam/3610),0,bw,H)
+c.save();c.translate(-Math.round(cam),base)
+for(let [a,l,z=0] of platforms){
+if(a>cam+W||a+l<cam)continue
+let b=-z,f=z?30:H-base+2
+rect(a,b,l,f,'#613647')
+for(let j=12;j<f-7;j+=16)for(let k=3;k<l-6;k+=24){
+let n=Math.min(22,l-k-3)
+rect(a+k,b+j,n,14,(k+j)%5?'#b85c36':'#914236')
+rect(a+k,b+j,n,4,'#e88b46')
+rect(a+k+3,b+j+6,5,4,'#94412e')
+}
+rect(a-2,b-2,l+4,16,'#175346')
+rect(a,b,l,10,'#4bb337');rect(a,b,l,4,'#ccfa49')
+for(let k=4;k<l-10;k+=16){rect(a+k,b+5,8,8,'#77d334');rect(a+k+4,b+4,5,4,'#b8f238')}
+if(!z)for(let k=32;k<l-18;k+=117){rect(a+k,-15,4,14,'#266e43');rect(a+k-5,-10,6,5,'#61b832');rect(a+k-5,-19,14,6,'#fffbd9');rect(a+k-1,-23,6,14,'#fffbd9');rect(a+k,-18,4,4,'#ff9813')}
+}
+for(let [a,z] of coins){
+if(a<cam-12||a>cam+W+12)continue
+let b=-z+3*Math.sin(time*4+a*.04)
+rect(a-8,b-9,16,18,'#983f18');rect(a-5,b-12,10,24,'#983f18');rect(a-6,b-8,12,16,'#ffb200');rect(a-4,b-10,8,19,'#ffdb18');rect(a-4,b-8,4,10,'#ffff94');rect(a+2,b-5,2,11,'#ed8100')
+}
+for(let a of mobs){
+a+=45*Math.sin(t*2)
+rect(a-17,-19,34,18,'#36234d');rect(a-12,-27,24,24,'#36234d');rect(a-14,-17,28,12,'#9850c1');rect(a-10,-24,20,13,'#ba74ef')
+for(let s of [-1,1]){rect(a+s*6-3,-17,6,7,'white');rect(a+s*5-2,-17,4,5,'#321435')}
+}
+const shade=c.createLinearGradient(0,18,0,H-base);shade.addColorStop(0,"#30183600");shade.addColorStop(1,"#211531da");for(let [a,l] of ground)rect(a,18,l,H-base,shade)
+for(let a of [1190,3610]){
+rect(a,-110,6,110,'#61354a');rect(a,-108,3,106,'#ffdb79');rect(a-3,-115,12,12,'#ffba1b')
+rect(a+5,-102,54,30,a===3610?'#ec4152':checkpoint?'#08ad88':'#325387')
+c.fillStyle='white';c.font='bold 14px Arial';c.fillText(a===3610?'GOAL':'SAVE',a+12,-82)
+}
+c.translate(x,-y);c.scale(dir,1)
+let clock=mode==='title'?time:t
+let frameId=pose(clock)
+let [sx,sy,sw,sh]=poses[frameId]
+let lift=frameId<2?Math.round(1+Math.sin(clock*4)):frameId===3||frameId===5?4:0
+if(shield>0&&hp<3&&Math.sin(t*30)>0)c.globalAlpha=.45
+if(hero.naturalWidth)c.drawImage(hero,sx,sy,sw,sh,-35,-Math.round(sh*.14)-lift,Math.round(sw*.14),Math.round(sh*.14))
+c.restore()
+}
+reset()
+let last=0
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now
+while(dt>0&&mode==='play'){let d=Math.min(dt,1/120);step(d);dt-=d}
+draw(now/1000);requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
