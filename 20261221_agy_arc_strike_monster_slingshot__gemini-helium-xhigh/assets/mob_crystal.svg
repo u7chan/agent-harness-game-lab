@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="cLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e3ebf5"/>
+      <stop offset="100%" stop-color="#a8b6cc"/>
+    </linearGradient>
+    <linearGradient id="cMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dbe3ef"/>
+      <stop offset="100%" stop-color="#6d7b91"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4b3"/>
+      <stop offset="100%" stop-color="#c48a28"/>
+    </linearGradient>
+  </defs>
+  <!-- Orbiting rune halo -->
+  <ellipse cx="128" cy="128" rx="102" ry="34" fill="none" stroke="url(#gold)" stroke-width="6" transform="rotate(-22 128 128)"/>
+  <!-- Side mini crystals -->
+  <g stroke="#1b2230" stroke-width="5" stroke-linejoin="round">
+    <polygon points="48,146 66,94 86,138 68,182" fill="url(#cLight)"/>
+    <polygon points="208,146 190,94 170,138 188,182" fill="url(#cLight)"/>
+  </g>
+  <!-- Main faceted diamond core -->
+  <g stroke="#1b2230" stroke-width="6" stroke-linejoin="round">
+    <polygon points="128,22 192,128 128,234 64,128" fill="url(#cLight)"/>
+    <!-- Facets -->
+    <polygon points="128,22 192,128 128,128" fill="#cbd5e3" stroke="#1b2230" stroke-width="3"/>
+    <polygon points="128,234 192,128 128,128" fill="url(#cMid)" stroke="#1b2230" stroke-width="3"/>
+    <polygon points="128,234 64,128 128,128" fill="#b4c1d4" stroke="#1b2230" stroke-width="3"/>
+  </g>
+  <!-- Specular inner glow -->
+  <polygon points="128,58 158,128 128,198 98,128" fill="#fff" opacity="0.65"/>
+  <circle cx="128" cy="128" r="18" fill="#ffcf4a" stroke="#fff" stroke-width="4"/>
+  <!-- Sparkles -->
+  <g fill="#fffde7" stroke="#c48a28" stroke-width="1.5">
+    <polygon points="74,56 78,66 88,70 78,74 74,84 70,74 60,70 70,66"/>
+    <polygon points="184,186 187,194 195,197 187,200 184,208 181,200 173,197 181,194"/>
+  </g>
+</svg>

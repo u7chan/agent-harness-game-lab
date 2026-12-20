@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1024" />
+  <title>アークストライク | ARC STRIKE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ========== TITLE SCREEN ========== -->
+    <section id="screen-title" class="screen screen-title active">
+      <div class="title-bg" aria-hidden="true"></div>
+      <div class="title-vignette" aria-hidden="true"></div>
+      <div class="title-sparks" aria-hidden="true"></div>
+      <div class="title-content">
+        <div class="title-badge">ひっぱりハンティングRPG</div>
+        <h1 class="title-logo">
+          <img src="assets/title_logo.png" alt="ARC STRIKE" class="logo-img" width="874" height="401" />
+          <span class="logo-jp">アークストライク</span>
+        </h1>
+        <div class="title-hero-row" aria-hidden="true">
+          <img src="assets/char_ignis.png" alt="" class="title-hero-pop h1" />
+          <img src="assets/char_aqualis.png" alt="" class="title-hero-pop h2" />
+          <img src="assets/char_sylva.png" alt="" class="title-hero-pop h3" />
+        </div>
+        <button id="btn-start" class="btn-start">
+          <span>TAP TO START</span>
+          <small>冒険をはじめる</small>
+        </button>
+        <div class="title-sub">BGM・効果音付き ／ 全6クエスト</div>
+      </div>
+    </section>
+
+    <!-- ========== HOME / QUEST SELECT ========== -->
+    <section id="screen-home" class="screen screen-home">
+      <header class="top-bar">
+        <div class="player-info">
+          <div class="rank-pill">RANK <b id="hud-rank">1</b></div>
+          <div class="currency-group">
+            <span class="curr orb" title="オーブ"><i>◆</i><b id="hud-orbs">5</b></span>
+            <span class="curr gem" title="強化ジェム"><i>✦</i><b id="hud-gems">300</b></span>
+            <span class="curr medal" title="メダル"><i>●</i><b id="hud-medals">0</b></span>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-sound-home" aria-label="サウンド設定">🔊</button>
+      </header>
+
+      <div class="home-scroll">
+        <!-- Mini Party Bar -->
+        <div class="party-preview-card">
+          <div class="party-preview-head">
+            <span class="label">現在の編成（<b id="home-party-name">パーティA</b>）</span>
+            <button id="btn-go-party" class="btn-chip-gold">編成・強化 ▸</button>
+          </div>
+          <div id="home-party-icons" class="mini-party-row"></div>
+        </div>
+
+        <div class="section-heading">
+          <span>クエスト選択</span>
+          <small id="progress-label">0 / 6 クリア</small>
+        </div>
+        <div id="quest-list" class="quest-list"></div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-nav="home"><img src="assets/nav_quest.png" alt="" class="nav-icon-img" width="44" height="44" /><span>クエスト</span></button>
+        <button class="nav-btn" data-nav="party"><img src="assets/nav_party.png" alt="" class="nav-icon-img" width="44" height="44" /><span>編成・強化</span></button>
+        <button class="nav-btn" id="btn-nav-sound"><img src="assets/nav_sound.png" alt="" class="nav-icon-img" width="44" height="44" /><span>サウンド</span></button>
+      </nav>
+    </section>
+
+    <!-- ========== PARTY / DECK FORMATION ========== -->
+    <section id="screen-party" class="screen screen-party">
+      <header class="top-bar">
+        <button id="btn-party-back" class="icon-btn" aria-label="戻る">‹</button>
+        <div class="bar-title">デッキ編成・強化</div>
+        <div class="curr gem"><i>✦</i><b id="party-gems">300</b></div>
+      </header>
+
+      <div class="party-tabs" id="party-tabs">
+        <button class="tab-btn active" data-party="0">パーティA</button>
+        <button class="tab-btn" data-party="1">パーティB</button>
+        <button class="tab-btn" data-party="2">パーティC</button>
+      </div>
+
+      <div class="party-slots-wrap">
+        <div class="party-hint">スロットをタップして入れ替える枠を選択（左から発射順）</div>
+        <div id="party-slots" class="party-slots"></div>
+        <div class="party-total-hp">合計HP: <b id="party-total-hp">0</b> ／ 対応アビ: <span id="party-abi-summary"></span></div>
+      </div>
+
+      <!-- Selected Hero Detail & Level Up -->
+      <div id="hero-detail" class="hero-detail"></div>
+
+      <!-- Box Filter & Grid -->
+      <div class="box-filter-bar" id="box-filters">
+        <button class="filt-btn active" data-el="all">全て</button>
+        <button class="filt-btn" data-el="fire">火</button>
+        <button class="filt-btn" data-el="water">水</button>
+        <button class="filt-btn" data-el="wood">木</button>
+        <button class="filt-btn" data-el="light">光</button>
+        <button class="filt-btn" data-el="dark">闇</button>
+      </div>
+      <div id="hero-box" class="hero-box"></div>
+    </section>
+
+    <!-- ========== BATTLE SCREEN ========== -->
+    <section id="screen-battle" class="screen screen-battle">
+      <header class="battle-hud-top">
+        <div class="b-top-row">
+          <div class="b-wave-info">
+            <span id="b-wave-label" class="b-wave-badge">BATTLE 1/3</span>
+            <span id="b-quest-name" class="b-quest-name">翠風の草原</span>
+            <span class="el-chart-pill" aria-hidden="true">🔥▸🌿▸💧 ✦⇔☾</span>
+          </div>
+          <div class="b-top-right">
+            <span class="b-turn-pill">TURN <b id="b-turn">1</b>/<span id="b-speed-turn">14</span></span>
+            <button id="btn-battle-sound" class="icon-btn sm" aria-label="音設定">🔊</button>
+            <button id="btn-battle-pause" class="icon-btn sm" aria-label="ポーズ">❚❚</button>
+          </div>
+        </div>
+        <!-- Boss HP bar (shown during boss/miniboss waves) -->
+        <div id="b-boss-bar" class="b-boss-bar hidden">
+          <div class="b-boss-meta">
+            <span id="b-boss-el" class="el-dot"></span>
+            <b id="b-boss-name">BOSS</b>
+            <span id="b-boss-hp-text">0 / 0</span>
+          </div>
+          <div class="b-boss-track"><div id="b-boss-fill" class="b-boss-fill"></div></div>
+        </div>
+      </header>
+
+      <div class="arena-wrap">
+        <canvas id="battle-canvas"></canvas>
+        <!-- Dynamic Combo / Damage badge -->
+        <div id="b-combo-badge" class="b-combo-badge hidden">
+          <div class="combo-num"><b id="b-combo-num">0</b><span>HIT</span></div>
+          <div id="b-combo-dmg" class="combo-dmg">0</div>
+        </div>
+      </div>
+
+      <!-- Aim Tip (sits cleanly between arena and HP bar so it never hides balls) -->
+      <div id="b-aim-tip" class="b-aim-tip">画面を引っ張ってショット！</div>
+
+      <!-- Party Shared HP & Bottom Dock -->
+      <div class="battle-hud-bottom">
+        <div class="b-hp-row">
+          <span class="b-hp-tag">HP</span>
+          <div class="b-hp-track">
+            <div id="b-hp-delay" class="b-hp-delay"></div>
+            <div id="b-hp-fill" class="b-hp-fill"></div>
+            <span id="b-hp-text" class="b-hp-text">0 / 0</span>
+          </div>
+        </div>
+        <div id="b-ally-dock" class="b-ally-dock"></div>
+      </div>
+
+      <!-- SS Cut-in Overlay -->
+      <div id="ss-cutin" class="ss-cutin hidden">
+        <div class="cutin-lines"></div>
+        <div class="cutin-band">
+          <img id="cutin-img" src="" alt="" />
+          <div class="cutin-text">
+            <div class="cutin-tag">STRIKE SHOT</div>
+            <div id="cutin-name" class="cutin-name"></div>
+            <div id="cutin-hero" class="cutin-hero"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== QUEST DETAIL MODAL ========== -->
+    <div id="modal-quest" class="modal hidden">
+      <div class="modal-card quest-modal-card">
+        <button class="modal-close" id="btn-quest-close" aria-label="閉じる">✕</button>
+        <div id="qm-header" class="qm-header">
+          <img id="qm-boss-img" src="" alt="" class="qm-boss-img" />
+          <div class="qm-head-text">
+            <div id="qm-code" class="qm-code">STAGE 1</div>
+            <h2 id="qm-name">翠風の草原</h2>
+            <div id="qm-stars" class="qm-stars"></div>
+            <div id="qm-boss-name" class="qm-boss-name">BOSS: 森竜ヴァルデ</div>
+          </div>
+        </div>
+        <div class="qm-section">
+          <div class="qm-label">出現ギミック &amp; 編成対応</div>
+          <div id="qm-gimmicks" class="qm-gimmicks"></div>
+        </div>
+        <div class="qm-section">
+          <div class="qm-label">出撃パーティ</div>
+          <div id="qm-party" class="mini-party-row"></div>
+        </div>
+        <div class="qm-section qm-reward-row">
+          <span>クリア報酬：</span>
+          <b id="qm-rewards"></b>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-qm-edit" class="btn-secondary">編成変更</button>
+          <button id="btn-qm-launch" class="btn-primary">出撃する！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAUSE MODAL ========== -->
+    <div id="modal-pause" class="modal hidden">
+      <div class="modal-card compact-card">
+        <h3>PAUSE</h3>
+        <div class="modal-stack">
+          <button id="btn-pause-resume" class="btn-primary">バトルに戻る</button>
+          <button id="btn-pause-retry" class="btn-secondary">最初からやり直す</button>
+          <button id="btn-pause-retire" class="btn-danger">リタイアして戻る</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SOUND MODAL ========== -->
+    <div id="modal-sound" class="modal hidden">
+      <div class="modal-card compact-card">
+        <button class="modal-close" id="btn-sound-close" aria-label="閉じる">✕</button>
+        <h3>サウンド設定</h3>
+        <div class="sound-row">
+          <span>BGM音量</span>
+          <input id="rng-bgm" type="range" min="0" max="100" value="52" />
+        </div>
+        <div class="sound-row">
+          <span>効果音(SE)音量</span>
+          <input id="rng-sfx" type="range" min="0" max="100" value="78" />
+        </div>
+        <button id="btn-toggle-mute" class="btn-secondary full">ミュート切替：OFF</button>
+      </div>
+    </div>
+
+    <!-- ========== CLEAR / RESULT OVERLAY ========== -->
+    <div id="screen-clear" class="modal result-modal hidden">
+      <div class="sunburst" aria-hidden="true"></div>
+      <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+      <div class="result-card">
+        <div class="result-banner">
+          <div class="rb-sub" id="res-quest-name">翠風の草原</div>
+          <div class="rb-main">QUEST CLEAR!!</div>
+        </div>
+
+        <div class="result-rank-row">
+          <div id="res-rank-stamp" class="rank-stamp">S</div>
+          <div class="result-badges" id="res-badges"></div>
+        </div>
+
+        <div class="result-stats">
+          <div><span>クリアターン</span><b id="res-turns">0</b></div>
+          <div><span>クリアタイム</span><b id="res-time">0s</b></div>
+          <div><span>最大ヒット</span><b id="res-combo">0</b></div>
+          <div><span>最大ダメージ</span><b id="res-dmg">0</b></div>
+        </div>
+
+        <!-- Treasure Chest Drop -->
+        <div id="chest-box" class="chest-box">
+          <button id="btn-open-chest" class="chest-btn" type="button">
+            <span class="chest-emoji" id="chest-emoji">🧰</span>
+            <span class="chest-label" id="chest-label">タップして報酬を開封！</span>
+          </button>
+          <div id="res-rewards" class="res-rewards hidden"></div>
+        </div>
+
+        <div id="res-unlock-note" class="res-unlock-note hidden"></div>
+
+        <div class="modal-actions res-actions">
+          <button id="btn-res-home" class="btn-secondary">クエスト選択</button>
+          <button id="btn-res-next" class="btn-primary">次のステージへ ▸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== GAME OVER OVERLAY ========== -->
+    <div id="screen-gameover" class="modal result-modal gameover-modal hidden">
+      <div class="result-card dark-card">
+        <div class="go-title">GAME OVER</div>
+        <div class="go-sub" id="go-sub">パーティが力尽きました…</div>
+        <div class="modal-stack">
+          <button id="btn-go-continue" class="btn-primary">コンティニュー（HP全回復）</button>
+          <button id="btn-go-retry" class="btn-secondary">リトライ</button>
+          <button id="btn-gameover-party" class="btn-secondary">編成を見直す</button>
+          <button id="btn-go-home" class="btn-danger">クエスト一覧へ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

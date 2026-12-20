@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#b9f6ca" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#2e7d32" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1b5e20" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5b89e"/>
+      <stop offset="55%" stop-color="#60735b"/>
+      <stop offset="100%" stop-color="#374534"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69f0ae"/>
+      <stop offset="50%" stop-color="#00c853"/>
+      <stop offset="100%" stop-color="#006929"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe57f"/>
+      <stop offset="100%" stop-color="#b88400"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="180" r="158" fill="url(#aura)"/>
+  <!-- Massive floating rock shield plates / shoulders -->
+  <g stroke="#1f2e1e" stroke-width="5.5" stroke-linejoin="round">
+    <polygon points="34,198 76,122 142,144 128,266 56,282" fill="url(#stone)"/>
+    <polygon points="326,198 284,122 218,144 232,266 304,282" fill="url(#stone)"/>
+    <!-- Emerald moss veins -->
+    <polygon points="62,196 86,146 112,162 96,232" fill="url(#emerald)" stroke="#0f4722" stroke-width="3"/>
+    <polygon points="298,196 274,146 248,162 264,232" fill="url(#emerald)" stroke="#0f4722" stroke-width="3"/>
+  </g>
+  <!-- Heavy chest armor -->
+  <path d="M98 214 L144 182 L216 182 L262 214 L276 334 L84 334 Z" fill="url(#stone)" stroke="#1f2e1e" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M136 206 L180 286 L224 206 L210 190 L180 218 L150 190 Z" fill="url(#gold)" stroke="#4a3800" stroke-width="4"/>
+  <!-- Glowing chest core -->
+  <polygon points="180,224 206,256 180,294 154,256" fill="url(#emerald)" stroke="#0a3b1b" stroke-width="4"/>
+  <polygon points="180,236 194,256 180,278 166,256" fill="#ccff90"/>
+  <!-- Horned golem knight helmet -->
+  <g stroke="#1f2e1e" stroke-width="5.5" stroke-linejoin="round">
+    <path d="M116 122 L80 62 L134 90 Z" fill="url(#gold)"/>
+    <path d="M244 122 L280 62 L226 90 Z" fill="url(#gold)"/>
+    <polygon points="180,74 234,114 226,188 180,214 134,188 126,114" fill="url(#stone)"/>
+    <polygon points="180,82 204,118 180,136 156,118" fill="url(#emerald)" stroke="#0a3b1b" stroke-width="3.5"/>
+  </g>
+  <!-- Visor slit with glowing eyes -->
+  <polygon points="138,144 222,144 214,174 146,174" fill="#102112" stroke="#1f2e1e" stroke-width="4"/>
+  <polygon points="148,154 174,158 170,168 150,165" fill="#69f0ae"/>
+  <polygon points="212,154 186,158 190,168 210,165" fill="#69f0ae"/>
+  <!-- Leaf crest -->
+  <path d="M180 76 C168 48 150 38 140 34 C156 54 168 64 180 76 Z" fill="#00e676" stroke="#134e22" stroke-width="3"/>
+  <path d="M180 76 C192 48 210 38 220 34 C204 54 192 64 180 76 Z" fill="#00e676" stroke="#134e22" stroke-width="3"/>
+</svg>

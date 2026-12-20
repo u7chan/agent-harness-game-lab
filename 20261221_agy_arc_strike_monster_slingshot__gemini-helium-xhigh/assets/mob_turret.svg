@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#d2dbe6"/>
+      <stop offset="100%" stop-color="#7c8799"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff2a8"/>
+      <stop offset="100%" stop-color="#c48a28"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#ffe082"/>
+      <stop offset="100%" stop-color="#f57c00"/>
+    </radialGradient>
+  </defs>
+  <!-- Rotating outer gear ring -->
+  <circle cx="128" cy="128" r="88" fill="none" stroke="url(#gold)" stroke-width="8" stroke-dasharray="22 14"/>
+  <!-- Four angled turret cannons -->
+  <g stroke="#1c222e" stroke-width="5" stroke-linejoin="round" fill="url(#body)">
+    <polygon points="128,16 146,56 110,56"/>
+    <polygon points="128,240 146,200 110,200"/>
+    <polygon points="16,128 56,110 56,146"/>
+    <polygon points="240,128 200,110 200,146"/>
+  </g>
+  <!-- Main armored octagon turret hull -->
+  <polygon points="128,44 188,68 212,128 188,188 128,212 68,188 44,128 68,68" fill="url(#body)" stroke="#1c222e" stroke-width="6.5" stroke-linejoin="round"/>
+  <polygon points="128,62 174,82 194,128 174,174 128,194 82,174 62,128 82,82" fill="#8b96a8" stroke="url(#gold)" stroke-width="5"/>
+  <!-- Corner bolts -->
+  <g fill="#fff2a8" stroke="#36280d" stroke-width="2.5">
+    <circle cx="84" cy="84" r="6"/><circle cx="172" cy="84" r="6"/>
+    <circle cx="84" cy="172" r="6"/><circle cx="172" cy="172" r="6"/>
+  </g>
+  <!-- Central glowing cannon lens -->
+  <circle cx="128" cy="128" r="42" fill="#181e2b" stroke="url(#gold)" stroke-width="6"/>
+  <circle cx="128" cy="128" r="30" fill="url(#lens)"/>
+  <ellipse cx="116" cy="114" rx="11" ry="6" fill="#fff" opacity="0.88" transform="rotate(-30 116 114)"/>
+</svg>

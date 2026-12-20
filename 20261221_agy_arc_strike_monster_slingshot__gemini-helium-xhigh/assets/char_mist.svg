@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#e0f7fa" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#26c6da" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#006064" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kimono" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#b2ebf2"/>
+      <stop offset="100%" stop-color="#26a6d1"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="65%" stop-color="#7cd4f5"/>
+      <stop offset="100%" stop-color="#3c8eb5"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff0e8"/>
+      <stop offset="100%" stop-color="#f0c7be"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="176" r="158" fill="url(#aura)"/>
+  <!-- Snowflake halo behind -->
+  <g stroke="#e0f7fa" stroke-width="6" stroke-linecap="round" opacity="0.85">
+    <line x1="180" y1="36" x2="180" y2="196"/>
+    <line x1="100" y1="116" x2="260" y2="116"/>
+    <line x1="124" y1="60" x2="236" y2="172"/>
+    <line x1="236" y1="60" x2="124" y2="172"/>
+  </g>
+  <!-- Ice crystal fan -->
+  <g transform="translate(262 214) rotate(14)">
+    <path d="M0 44 L-58 -36 A76 76 0 0 1 58 -36 Z" fill="#80deea" stroke="#006080" stroke-width="4.5" opacity="0.95"/>
+    <path d="M0 44 L-34 -46 M0 44 L0 -54 M0 44 L34 -46" stroke="#e0f7fa" stroke-width="3.5"/>
+    <circle cx="0" cy="-24" r="9" fill="#ffffff"/>
+  </g>
+  <!-- Back bob hair -->
+  <path d="M104 134 C98 188 106 226 122 246 L238 246 C254 226 262 188 256 134 Z" fill="url(#hair)" stroke="#1e5673" stroke-width="5"/>
+  <!-- Kimono battle dress -->
+  <path d="M108 244 L144 206 L216 206 L252 244 L274 334 L86 334 Z" fill="url(#kimono)" stroke="#134e6b" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M142 208 L180 286 L218 208 L228 218 L180 318 L132 218 Z" fill="#0088b8" stroke="#083344" stroke-width="3.5"/>
+  <path d="M114 274 L246 274 L252 308 L108 308 Z" fill="#0277bd" stroke="#083344" stroke-width="4"/>
+  <polygon points="180,276 196,291 180,306 164,291" fill="#e0f7fa" stroke="#01579b" stroke-width="3"/>
+  <!-- Head -->
+  <path d="M132 142 C132 102 154 86 180 86 C206 86 228 102 228 142 C228 178 206 206 180 208 C154 206 132 178 132 142 Z" fill="url(#skin)" stroke="#5c4242" stroke-width="4.5"/>
+  <!-- Sky blue eyes -->
+  <g>
+    <ellipse cx="158" cy="150" rx="11" ry="13" fill="#fff" stroke="#183242" stroke-width="3"/>
+    <ellipse cx="159" cy="152" rx="7" ry="10" fill="#03a9f4"/>
+    <ellipse cx="159" cy="152" rx="3.8" ry="5.5" fill="#013a63"/>
+    <circle cx="155" cy="146" r="3.4" fill="#fff"/>
+    <ellipse cx="202" cy="150" rx="11" ry="13" fill="#fff" stroke="#183242" stroke-width="3"/>
+    <ellipse cx="201" cy="152" rx="7" ry="10" fill="#03a9f4"/>
+    <ellipse cx="201" cy="152" rx="3.8" ry="5.5" fill="#013a63"/>
+    <circle cx="197" cy="146" r="3.4" fill="#fff"/>
+    <path d="M172 183 Q180 189 188 183" fill="none" stroke="#b06565" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+  <!-- Hair bangs -->
+  <path d="M114 150 C110 92 142 66 180 66 C218 66 250 92 246 150 C236 128 224 114 212 108 L206 138 L188 100 L176 138 L160 100 L146 136 C136 116 126 126 114 150 Z" fill="url(#hair)" stroke="#1e5673" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Crystal hairpins -->
+  <g stroke="#006080" stroke-width="3" fill="#e0f7fa">
+    <polygon points="122,98 102,78 134,82"/>
+    <polygon points="238,98 258,78 226,82"/>
+  </g>
+  <polygon points="180,68 188,80 180,92 172,80" fill="#4dd0e1" stroke="#006080" stroke-width="3"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="scale" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#cfd8e3"/>
+      <stop offset="100%" stop-color="#768399"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="100%" stop-color="#d4c08c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="100%" stop-color="#bf8324"/>
+    </linearGradient>
+  </defs>
+  <!-- Dragon wings -->
+  <g stroke="#1b2230" stroke-width="6" stroke-linejoin="round" fill="url(#scale)">
+    <path d="M98 134 C42 82 14 68 14 114 C36 118 42 138 38 160 C60 150 78 156 96 170 Z"/>
+    <path d="M158 134 C214 82 242 68 242 114 C220 118 214 138 218 160 C196 150 178 156 160 170 Z"/>
+  </g>
+  <!-- Curled tail -->
+  <path d="M84 190 C62 222 108 240 162 228 C196 220 206 196 186 178 L168 190 C180 204 166 214 132 214 C100 214 94 202 104 188 Z" fill="url(#scale)" stroke="#1b2230" stroke-width="5.5"/>
+  <!-- Round armored body -->
+  <ellipse cx="128" cy="166" rx="52" ry="48" fill="url(#scale)" stroke="#1b2230" stroke-width="6"/>
+  <path d="M102 138 Q128 130 154 138 L148 206 Q128 216 108 206 Z" fill="url(#belly)" stroke="#615230" stroke-width="3.5"/>
+  <!-- Horns & crest -->
+  <g stroke="#291e0b" stroke-width="5" stroke-linejoin="round" fill="url(#gold)">
+    <path d="M100 76 L72 28 L112 60 Z"/>
+    <path d="M156 76 L184 28 L144 60 Z"/>
+    <polygon points="128,36 140,66 128,58 116,66"/>
+  </g>
+  <!-- Drake Head -->
+  <path d="M78 104 C78 66 100 56 128 56 C156 56 178 66 178 104 C178 134 156 154 128 160 C100 154 78 134 78 104 Z" fill="url(#scale)" stroke="#1b2230" stroke-width="6"/>
+  <!-- Glowing fierce eyes -->
+  <polygon points="90,94 118,104 112,118 92,110" fill="#ffcf4a" stroke="#1b2230" stroke-width="3"/>
+  <polygon points="166,94 138,104 144,118 164,110" fill="#ffcf4a" stroke="#1b2230" stroke-width="3"/>
+  <!-- Snout & fangs -->
+  <path d="M104 128 Q128 120 152 128 L144 146 Q128 152 112 146 Z" fill="#2c1618" stroke="#1b2230" stroke-width="3"/>
+  <polygon points="110,128 115,139 120,127" fill="#fff"/>
+  <polygon points="146,128 141,139 136,127" fill="#fff"/>
+</svg>

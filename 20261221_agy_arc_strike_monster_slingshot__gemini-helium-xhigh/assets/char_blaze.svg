@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#fff176" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#ff6d00" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#bf360c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d50000"/>
+      <stop offset="55%" stop-color="#ff6d00"/>
+      <stop offset="100%" stop-color="#fff176"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e53935"/>
+      <stop offset="100%" stop-color="#6d1212"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="48%" stop-color="#ff5722"/>
+      <stop offset="100%" stop-color="#b71c1c"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe7d6"/>
+      <stop offset="100%" stop-color="#f0bda0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="176" r="158" fill="url(#aura)"/>
+  <!-- Phoenix wings -->
+  <g stroke="#5c1300" stroke-width="5" stroke-linejoin="round" fill="url(#flame)">
+    <path d="M124 206 C64 176 28 118 42 74 C76 92 106 122 132 162 Z"/>
+    <path d="M114 234 C56 220 34 190 36 156 C70 164 102 184 128 216 Z"/>
+    <path d="M236 206 C296 176 332 118 318 74 C284 92 254 122 228 162 Z"/>
+    <path d="M246 234 C304 220 326 190 324 156 C290 164 258 184 232 216 Z"/>
+  </g>
+  <!-- Ponytail -->
+  <path d="M204 100 C252 80 288 116 282 178 C258 158 240 144 218 140 Z" fill="url(#hair)" stroke="#5c1300" stroke-width="4.5"/>
+  <!-- Twin magma swords -->
+  <g stroke="#4a0f00" stroke-width="4" stroke-linejoin="round">
+    <path d="M72 288 L56 128 L82 96 L94 132 L98 288 Z" fill="url(#flame)"/>
+    <path d="M288 288 L304 128 L278 96 L266 132 L262 288 Z" fill="url(#flame)"/>
+  </g>
+  <!-- Jacket torso -->
+  <path d="M112 246 L146 206 L214 206 L248 246 L264 334 L96 334 Z" fill="url(#coat)" stroke="#400a0a" stroke-width="5"/>
+  <path d="M150 210 L180 302 L210 210 L196 206 L180 248 L164 206 Z" fill="#fff8e1" stroke="#5c1300" stroke-width="3.5"/>
+  <path d="M118 238 Q144 218 168 238" fill="none" stroke="#ffd54f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M242 238 Q216 218 192 238" fill="none" stroke="#ffd54f" stroke-width="7" stroke-linecap="round"/>
+  <!-- Head -->
+  <path d="M132 140 C132 100 154 84 180 84 C206 84 228 100 228 140 C228 178 206 206 180 208 C154 206 132 178 132 140 Z" fill="url(#skin)" stroke="#612d1d" stroke-width="4.5"/>
+  <!-- Golden determined eyes -->
+  <g>
+    <ellipse cx="158" cy="148" rx="11" ry="12" fill="#fff" stroke="#3b1500" stroke-width="3"/>
+    <circle cx="159" cy="149" r="7" fill="#ff9800"/>
+    <circle cx="159" cy="149" r="3.5" fill="#4e1600"/>
+    <circle cx="156" cy="145" r="2.8" fill="#fff"/>
+    <ellipse cx="202" cy="148" rx="11" ry="12" fill="#fff" stroke="#3b1500" stroke-width="3"/>
+    <circle cx="201" cy="149" r="7" fill="#ff9800"/>
+    <circle cx="201" cy="149" r="3.5" fill="#4e1600"/>
+    <circle cx="198" cy="145" r="2.8" fill="#fff"/>
+    <path d="M144 130 L170 137" stroke="#7f1d00" stroke-width="4" stroke-linecap="round"/>
+    <path d="M216 130 L190 137" stroke="#7f1d00" stroke-width="4" stroke-linecap="round"/>
+    <path d="M168 182 Q182 192 194 179" fill="none" stroke="#9e3d28" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <!-- Hair bangs -->
+  <path d="M116 146 C112 94 142 64 180 64 C218 64 248 94 244 146 C230 124 218 112 208 106 L200 138 L184 98 L170 136 L154 106 C140 112 128 124 116 146 Z" fill="url(#hair)" stroke="#5c1300" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Phoenix feather hairpin -->
+  <path d="M132 96 L96 66 L124 112 Z" fill="#fff176" stroke="#c62828" stroke-width="3"/>
+</svg>

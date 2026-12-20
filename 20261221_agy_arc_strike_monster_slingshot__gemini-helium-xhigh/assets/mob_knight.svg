@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="48%" stop-color="#d7dde6"/>
+      <stop offset="100%" stop-color="#8b96a8"/>
+    </linearGradient>
+    <linearGradient id="steelD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bac3d1"/>
+      <stop offset="100%" stop-color="#5e6878"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="100%" stop-color="#c98e2c"/>
+    </linearGradient>
+  </defs>
+  <!-- Cape behind -->
+  <path d="M74 114 L52 216 Q128 232 204 216 L182 114 Z" fill="url(#steelD)" stroke="#1f2530" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Sword (right hand) -->
+  <g transform="translate(196 142) rotate(18)">
+    <polygon points="0,-78 12,-46 10,16 -10,16 -12,-46" fill="url(#steel)" stroke="#1f2530" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="0" y1="-64" x2="0" y2="10" stroke="#fff" stroke-width="3"/>
+    <rect x="-18" y="14" width="36" height="10" rx="4" fill="url(#trim)" stroke="#2b2110" stroke-width="4"/>
+    <rect x="-6" y="24" width="12" height="22" rx="3" fill="#52463a" stroke="#1f2530" stroke-width="4"/>
+  </g>
+  <!-- Armored boots / legs -->
+  <rect x="92" y="188" width="28" height="38" rx="8" fill="url(#steelD)" stroke="#1f2530" stroke-width="5"/>
+  <rect x="136" y="188" width="28" height="38" rx="8" fill="url(#steelD)" stroke="#1f2530" stroke-width="5"/>
+  <!-- Armored torso -->
+  <path d="M78 124 Q128 106 178 124 L172 198 Q128 214 84 198 Z" fill="url(#steel)" stroke="#1f2530" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M98 132 L128 192 L158 132 Z" fill="url(#trim)" stroke="#38280e" stroke-width="3.5"/>
+  <polygon points="128,144 139,160 128,176 117,160" fill="#ffffff" stroke="#3b4454" stroke-width="3"/>
+  <!-- Pauldrons -->
+  <path d="M58 148 Q58 106 98 108 L104 146 Q82 158 58 148 Z" fill="url(#steel)" stroke="#1f2530" stroke-width="5.5"/>
+  <path d="M198 148 Q198 106 158 108 L152 146 Q174 158 198 148 Z" fill="url(#steel)" stroke="#1f2530" stroke-width="5.5"/>
+  <!-- Horned knight helm -->
+  <path d="M90 78 L58 32 L106 60 Z" fill="url(#trim)" stroke="#2b2110" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M166 78 L198 32 L150 60 Z" fill="url(#trim)" stroke="#2b2110" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M84 96 C84 54 104 40 128 40 C152 40 172 54 172 96 L166 130 Q128 146 90 130 Z" fill="url(#steel)" stroke="#1f2530" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M128 40 L140 62 L128 84 L116 62 Z" fill="url(#trim)" stroke="#2b2110" stroke-width="3"/>
+  <!-- Dark visor & glowing amber eyes -->
+  <path d="M94 86 Q128 78 162 86 L156 114 Q128 124 100 114 Z" fill="#181c26" stroke="#1f2530" stroke-width="4"/>
+  <polygon points="103,94 123,98 120,108 105,105" fill="#ffcf4a"/>
+  <polygon points="153,94 133,98 136,108 151,105" fill="#ffcf4a"/>
+  <!-- Kite Shield (left hand) -->
+  <g transform="translate(64 166) rotate(-8)">
+    <path d="M-34 -34 L34 -34 L30 16 L0 48 L-30 16 Z" fill="url(#steel)" stroke="#1f2530" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-24 -24 L24 -24 L21 12 L0 36 L-21 12 Z" fill="url(#steelD)" stroke="url(#trim)" stroke-width="5"/>
+    <polygon points="0,-16 11,4 0,22 -11,4" fill="#fff3b8" stroke="#3b2c0d" stroke-width="2.5"/>
+  </g>
+</svg>

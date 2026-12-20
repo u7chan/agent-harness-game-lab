@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#c47dff" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#6a1b9a" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#1a0033" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3d4ff"/>
+      <stop offset="45%" stop-color="#b44dff"/>
+      <stop offset="100%" stop-color="#3c096c"/>
+    </linearGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#372b52"/>
+      <stop offset="100%" stop-color="#140f24"/>
+    </linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6d28d9"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4b4570"/>
+      <stop offset="100%" stop-color="#181529"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5dfd3"/>
+      <stop offset="100%" stop-color="#d4b3a3"/>
+    </linearGradient>
+  </defs>
+  <circle cx="180" cy="180" r="158" fill="url(#aura)"/>
+  <!-- Crescent moon behind -->
+  <path d="M238 60 A98 98 0 1 1 112 248 A82 82 0 1 0 238 60 Z" fill="#e9b8ff" stroke="#5b1791" stroke-width="5" opacity="0.9"/>
+  <!-- Crossed crescent daggers -->
+  <g stroke="#240046" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M44 102 C82 78 118 98 142 154 L126 168 C100 128 78 112 44 102 Z" fill="url(#blade)"/>
+    <path d="M316 102 C278 78 242 98 218 154 L234 168 C260 128 282 112 316 102 Z" fill="url(#blade)"/>
+  </g>
+  <!-- Flowing scarf tails -->
+  <path d="M128 212 C74 228 42 260 32 294 C78 274 108 260 144 252 Z" fill="url(#scarf)" stroke="#240046" stroke-width="4.5"/>
+  <path d="M232 212 C286 228 318 260 328 294 C282 274 252 260 216 252 Z" fill="url(#scarf)" stroke="#240046" stroke-width="4.5"/>
+  <!-- Armored torso -->
+  <path d="M108 244 L144 206 L216 206 L252 244 L268 332 L92 332 Z" fill="url(#suit)" stroke="#120c21" stroke-width="5"/>
+  <!-- Shoulder plates -->
+  <path d="M90 250 L118 206 L156 224 L132 266 Z" fill="#463569" stroke="#120c21" stroke-width="4.5"/>
+  <path d="M270 250 L242 206 L204 224 L228 266 Z" fill="#463569" stroke="#120c21" stroke-width="4.5"/>
+  <!-- Purple harness -->
+  <path d="M148 218 L180 282 L212 218 L224 228 L180 318 L136 228 Z" fill="#8b3dff" stroke="#1e0b38" stroke-width="3.5"/>
+  <polygon points="180,248 194,268 180,288 166,268" fill="#f0abfc" stroke="#4a044e" stroke-width="3"/>
+  <!-- Head -->
+  <path d="M134 138 C134 98 156 82 180 82 C204 82 226 98 226 138 C226 178 206 206 180 208 C154 206 134 178 134 138 Z" fill="url(#skin)" stroke="#2b1e2e" stroke-width="4.5"/>
+  <!-- Fierce eyes -->
+  <g>
+    <polygon points="145,146 168,140 166,154 148,156" fill="#fff" stroke="#1b0f26" stroke-width="2.5"/>
+    <circle cx="159" cy="148" r="5.5" fill="#d946ef"/>
+    <circle cx="159" cy="148" r="2.8" fill="#2e0249"/>
+    <circle cx="157" cy="146" r="1.6" fill="#fff"/>
+    <polygon points="215,146 192,140 194,154 212,156" fill="#fff" stroke="#1b0f26" stroke-width="2.5"/>
+    <circle cx="201" cy="148" r="5.5" fill="#d946ef"/>
+    <circle cx="201" cy="148" r="2.8" fill="#2e0249"/>
+    <circle cx="199" cy="146" r="1.6" fill="#fff"/>
+  </g>
+  <!-- Ninja mask / scarf wrap -->
+  <path d="M126 170 Q180 158 234 170 L226 220 Q180 238 134 220 Z" fill="url(#scarf)" stroke="#1b0f26" stroke-width="4.5"/>
+  <path d="M138 188 Q180 176 222 188" fill="none" stroke="#d8b4fe" stroke-width="3" opacity="0.6"/>
+  <!-- Spiky dark hair -->
+  <path d="M114 148 L100 116 L124 108 L112 72 L148 80 L166 44 L184 74 L216 50 L214 84 L252 78 L234 114 L260 124 L240 150 C226 126 212 114 198 110 L190 134 L176 106 L160 136 L152 108 C136 114 124 126 114 148 Z" fill="url(#hair)" stroke="#0f0c1c" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Hair highlight -->
+  <path d="M138 92 L166 72 L198 88" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+</svg>
