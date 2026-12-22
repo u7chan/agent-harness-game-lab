@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ぷくぷくバブル</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="stat">スコア <b id="score">0</b></div>
+    <div class="stat">ベスト <b id="best">0</b></div>
+    <div class="stat">せり出し <b id="misses"></b></div>
+    <button id="soundBtn" type="button" aria-label="効果音の切り替え">🔊</button>
+    <button id="pauseBtn" type="button" aria-label="ポーズ">⏸</button>
+  </header>
+  <main><canvas id="game"></canvas></main>
+  <footer>
+    <button id="swapBtn" type="button">⇄ 次と交換</button>
+    <button id="restartBtn" type="button">↻ 最初から</button>
+  </footer>
+  <div id="overlay" hidden>
+    <div class="panel">
+      <img id="logo" src="assets/title.webp" alt="" draggable="false">
+      <h1 id="title"></h1>
+      <p id="message"></p>
+      <button id="actionBtn" type="button"></button>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
