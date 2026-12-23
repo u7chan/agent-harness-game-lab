@@ -1,0 +1,7 @@
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#59baf5}
+main,canvas{position:absolute;inset:0;width:100%;height:100%}
+main{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{image-rendering:pixelated}
+button{position:absolute;border:0;background:transparent;min-width:44px;min-height:44px;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid white}
