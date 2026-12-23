@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#246bb8">
+  <title>Sky Rune Arena</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <img id="sky-backdrop" src="assets/bg_sky.jpg" alt="" draggable="false">
+    <canvas id="game-canvas" aria-label="Sky Rune Arena"></canvas>
+
+    <!-- Dynamic Virtual Stick (spawns where touched) -->
+    <div id="stick-layer" class="hidden" aria-hidden="true">
+      <div id="stick-base">
+        <img class="px" src="assets/ui_stick_base.png" alt="" draggable="false">
+        <div id="stick-knob">
+          <img class="px" src="assets/ui_stick_knob.png" alt="" draggable="false">
+        </div>
+      </div>
+    </div>
+
+    <!-- 100% Image-Based Gameplay HUD -->
+    <header id="hud-top" class="hidden">
+      <div class="hud-card hud-player">
+        <img class="px hud-portrait" src="assets/ui_portrait_blue.png" alt="" draggable="false">
+        <div class="hud-stats">
+          <div class="hud-row hud-row-top">
+            <img class="px hud-lbl" src="assets/ui_lbl_lv.png" alt="" draggable="false">
+            <div id="hud-lv-digits" class="digit-row"></div>
+            <img class="px hud-lbl hud-lbl-ko" src="assets/ui_lbl_ko.png" alt="" draggable="false">
+            <div id="hud-ko-digits" class="digit-row"></div>
+          </div>
+          <div class="hud-bar-row">
+            <img class="px bar-icon" src="assets/ui_icon_hp.png" alt="" draggable="false">
+            <div class="px-bar bar-hp"><div id="hp-fill" class="bar-fill hp-fill"></div></div>
+          </div>
+          <div class="hud-bar-row">
+            <img class="px bar-icon" src="assets/ui_icon_xp.png" alt="" draggable="false">
+            <div class="px-bar bar-xp"><div id="xp-fill" class="bar-fill xp-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-card hud-timer">
+          <img id="hud-phase-icon" class="px phase-icon" src="assets/ui_icon_lock.png" alt="" draggable="false">
+          <div id="hud-timer-digits" class="digit-row digit-timer"></div>
+        </div>
+        <div id="hud-scores" class="hud-scores">
+          <div class="score-chip" data-knight="0">
+            <img class="px chip-port" src="assets/ui_portrait_blue.png" alt="" draggable="false">
+            <div class="digit-row chip-ko" id="score-ko-0"></div>
+          </div>
+          <div class="score-chip" data-knight="1">
+            <img class="px chip-port" src="assets/ui_portrait_red.png" alt="" draggable="false">
+            <div class="digit-row chip-ko" id="score-ko-1"></div>
+          </div>
+          <div class="score-chip" data-knight="2">
+            <img class="px chip-port" src="assets/ui_portrait_gold.png" alt="" draggable="false">
+            <div class="digit-row chip-ko" id="score-ko-2"></div>
+          </div>
+          <div class="score-chip" data-knight="3">
+            <img class="px chip-port" src="assets/ui_portrait_purple.png" alt="" draggable="false">
+            <div class="digit-row chip-ko" id="score-ko-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-utils">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Sound">
+          <img id="img-sound" class="px" src="assets/ui_btn_sound_on.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause">
+          <img class="px" src="assets/ui_btn_pause.png" alt="" draggable="false">
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Phase/Countdown Image Banner -->
+    <div id="banner-layer" class="hidden" aria-hidden="true">
+      <img id="banner-img" class="px" src="assets/ui_banner_hunt.png" alt="" draggable="false">
+    </div>
+
+    <!-- Bottom Action Buttons (Safe Area Aware, >=44px) -->
+    <div id="controls-layer" class="hidden">
+      <button id="btn-dash" class="action-btn btn-dash" type="button" aria-label="Dash">
+        <img id="img-dash" class="px" src="assets/ui_btn_dash.png" alt="" draggable="false">
+        <div id="dash-cd" class="btn-cd"></div>
+      </button>
+      <button id="btn-attack" class="action-btn btn-attack" type="button" aria-label="Attack">
+        <img id="img-attack" class="px" src="assets/ui_btn_attack.png" alt="" draggable="false">
+        <div id="atk-cd" class="btn-cd"></div>
+      </button>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <section id="screen-title" class="overlay">
+      <img class="title-keyart" src="assets/title_keyart.jpg" alt="" draggable="false">
+      <div class="title-vignette"></div>
+      <div class="title-content">
+        <img class="px title-logo" src="assets/ui_title_logo.png" alt="Sky Rune Arena" draggable="false">
+        <div class="title-bottom">
+          <img class="px title-legend" src="assets/ui_legend_strip.png" alt="" draggable="false">
+          <button id="btn-play" class="img-btn btn-play" type="button" aria-label="Play">
+            <img class="px" src="assets/ui_btn_play.png" alt="" draggable="false">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="overlay hidden">
+      <div class="panel-box">
+        <img class="px overlay-banner" src="assets/ui_banner_paused.png" alt="Paused" draggable="false">
+        <button id="btn-resume" class="img-btn" type="button" aria-label="Resume">
+          <img class="px" src="assets/ui_btn_resume.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause-retry" class="img-btn" type="button" aria-label="Retry">
+          <img class="px" src="assets/ui_btn_retry.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause-title" class="img-btn" type="button" aria-label="Title">
+          <img class="px" src="assets/ui_btn_title.png" alt="" draggable="false">
+        </button>
+      </div>
+    </section>
+
+    <!-- Result Overlay -->
+    <section id="screen-result" class="overlay hidden">
+      <div class="panel-box result-box">
+        <img id="result-banner" class="px overlay-banner" src="assets/ui_banner_win.png" alt="" draggable="false">
+        <div id="result-list" class="result-list"></div>
+        <div class="result-actions">
+          <button id="btn-retry" class="img-btn" type="button" aria-label="Retry">
+            <img class="px" src="assets/ui_btn_retry.png" alt="" draggable="false">
+          </button>
+          <button id="btn-title" class="img-btn" type="button" aria-label="Title">
+            <img class="px" src="assets/ui_btn_title.png" alt="" draggable="false">
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
