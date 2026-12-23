@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0061d6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ルーンブレイク</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<!-- 画面の文字と数字はすべて画像。読み上げ用の言葉は alt / aria-label に置く -->
+<body data-mode="title">
+
+<canvas id="game" role="img" aria-label="空に浮かぶ闘技場。青マントの騎士を操作する"></canvas>
+
+<div id="stick" aria-hidden="true"><img src="assets/hud/stick.png" alt=""><img id="knob" src="assets/hud/knob.png" alt=""></div>
+
+<div id="hud">
+  <div id="me">
+    <img src="assets/hud/gauge.png" alt="" class="gauge">
+    <span id="xp"><img src="assets/hud/xp.png" alt=""></span>
+    <img src="assets/hud/shield.png" alt="" class="shield">
+    <img src="assets/hud/lv.png" alt="レベル" class="lv">
+    <span id="lv" class="num" role="img"></span>
+  </div>
+  <div id="clock">
+    <img src="assets/hud/timer.png" alt="">
+    <img id="phase" src="assets/hud/ic-fence.png" alt="ルーンの柵が砕けるまで">
+    <span id="sec" class="num" role="img"></span>
+  </div>
+  <div id="score"></div>
+  <img id="tip" alt="">
+  <div id="demo" aria-hidden="true">
+    <img src="assets/hud/stick.png" alt=""><img src="assets/hud/knob.png" alt="" class="go"><img src="assets/hud/hand.png" alt="" class="go hand">
+    <img src="assets/hud/key-move.png" alt="" class="pc">
+  </div>
+</div>
+<button id="pause" class="btn" aria-label="ポーズ"><img src="assets/hud/pause.png" alt=""></button>
+<button id="dash" class="btn pad" aria-label="体当たり"><img src="assets/hud/dash.png" alt=""><span class="wait"><img src="assets/hud/dash.png" alt=""></span><img src="assets/hud/key-dash.png" alt="" class="pc"></button>
+<button id="slash" class="btn pad" aria-label="斬る。長押しで連続"><img src="assets/hud/attack.png" alt=""><img src="assets/hud/key-slash.png" alt="" class="pc"></button>
+
+<section id="title" class="screen">
+  <picture id="art">
+    <source media="(min-aspect-ratio:1/1)" srcset="assets/keyart-wide.png">
+    <img src="assets/keyart.png" alt="ルーンの柵が砕ける空の闘技場。青マントの騎士が体当たりで赤い騎士を場外へはじき飛ばし、中央には魔法陣の上へパラシュートとバリア付きで復帰する騎士がいる">
+  </picture>
+  <h1><img src="assets/hud/logo.png" alt="ルーンブレイク"></h1>
+  <div class="foot">
+    <img src="assets/hud/cap-hunt.png" alt="狩ってレベルを上げろ！">
+    <img src="assets/hud/cap-launch.png" alt="場外へはじき飛ばせ！">
+    <button id="start" class="btn" aria-label="はじめる" disabled><img src="assets/hud/btn-start.png" alt=""></button>
+  </div>
+</section>
+
+<section id="menu" class="screen dim">
+  <div class="col">
+    <img src="assets/hud/cap-pause.png" alt="ポーズ">
+    <button id="resume" class="btn" aria-label="つづける"><img src="assets/hud/btn-resume.png" alt=""></button>
+    <button id="restart" class="btn" aria-label="さいしょから"><img src="assets/hud/btn-restart.png" alt=""></button>
+    <button id="quit" class="btn" aria-label="タイトルへ"><img src="assets/hud/btn-title.png" alt=""></button>
+  </div>
+  <div class="col how">
+    <p><img src="assets/hud/key-move.png" alt="" class="pc"><img src="assets/hud/ic-stick.png" alt=""><img src="assets/hud/cap-move.png" alt="ドラッグで移動"></p>
+    <p><img src="assets/hud/key-slash.png" alt="" class="pc"><img src="assets/hud/ic-slash.png" alt="斬撃ボタン"><img src="assets/hud/cap-slash.png" alt="長押しで連続斬り"></p>
+    <p><img src="assets/hud/key-dash.png" alt="" class="pc"><img src="assets/hud/ic-dash.png" alt="体当たりボタン"><img src="assets/hud/cap-dash.png" alt="体当たり"></p>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="col">
+    <img id="rank" alt="">
+    <div id="board"></div>
+  </div>
+  <div class="col">
+    <button id="again" class="btn" aria-label="もう一回"><img src="assets/hud/btn-again.png" alt=""></button>
+    <button id="home" class="btn" aria-label="タイトルへ"><img src="assets/hud/btn-title.png" alt=""></button>
+  </div>
+</section>
+
+<button id="sound" class="btn" aria-label="音"><img src="assets/hud/sound-on.png" alt=""></button>
+
+<script src="script.js"></script>
+</body>
+</html>

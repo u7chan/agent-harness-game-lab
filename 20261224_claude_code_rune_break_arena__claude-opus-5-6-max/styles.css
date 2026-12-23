@@ -1,0 +1,116 @@
+/* --px は「1ゲームドット」の CSS 長さ。端末の整数ピクセルになる値を script.js の fit() が入れる */
+:root { --px: 1.3333px; --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #0061d6; }
+body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+/* 画像は必ず等倍ドットの整数倍で出す。--w / --h は読み込み時に元画像の寸法が入る */
+img { display: block; width: calc(var(--w, 0) * var(--px)); height: calc(var(--h, 0) * var(--px)); image-rendering: pixelated; pointer-events: none; -webkit-user-drag: none; flex: none; }
+canvas { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated; touch-action: none; }
+
+.btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: none; cursor: pointer; touch-action: none; outline-offset: 2px; }
+.btn > * { grid-area: 1 / 1; }
+.btn:active, .btn.on { transform: translateY(calc(2 * var(--px))); filter: brightness(.82); }
+.btn:focus-visible { outline: 3px solid #fff; }
+.btn:disabled { opacity: .45; }
+
+/* 数字も画像(横一列のスプライト)から1文字ずつ切り出す */
+.num { display: flex; }
+.num i { display: block; width: calc(11 * var(--px)); height: calc(16 * var(--px)); background: url(assets/hud/digits-m.png) calc(var(--n) * -11 * var(--px)) calc(var(--r, 0) * -16 * var(--px)) / calc(110 * var(--px)) calc(48 * var(--px)) no-repeat; image-rendering: pixelated; }
+.num.s i { width: calc(8 * var(--px)); height: calc(11 * var(--px)); background: url(assets/hud/digits-s.png) calc(var(--n) * -8 * var(--px)) 0 / calc(80 * var(--px)) calc(11 * var(--px)) no-repeat; image-rendering: pixelated; }
+
+/* ───── 対戦中の HUD ───── */
+#hud, #pause, .pad, #stick { display: none; }
+body:is([data-mode=play], [data-mode=pause]) :is(#hud, #pause) { display: block; }
+body:is([data-mode=play], [data-mode=pause]) :is(.pad, #pause) { display: grid; }
+#hud { position: fixed; inset: var(--top) var(--right) var(--bottom) var(--left); pointer-events: none; }
+#me { position: absolute; left: calc(4 * var(--px)); top: calc(5 * var(--px)); width: calc(82 * var(--px)); height: calc(36 * var(--px)); }
+#me > * { position: absolute; }
+#me .gauge { left: calc(22 * var(--px)); top: calc(9 * var(--px)); }
+#xp { left: calc(28 * var(--px)); top: calc(13 * var(--px)); width: calc(48 * var(--px) * var(--fill, 0)); height: calc(9 * var(--px)); overflow: hidden; transition: width .15s steps(4); }
+#me .shield { left: 0; top: 0; }
+#me .lv { left: calc(8 * var(--px)); top: calc(4 * var(--px)); }
+#lv { left: calc(9 * var(--px)); top: calc(14 * var(--px)); }
+#clock { position: absolute; left: 50%; top: calc(3 * var(--px)); width: calc(73 * var(--px)); height: calc(43 * var(--px)); transform: translateX(-50%); }
+#clock > * { position: absolute; left: 0; top: 0; }
+#phase { left: calc(12 * var(--px)) !important; top: calc(10 * var(--px)) !important; }
+#sec { left: auto !important; right: calc(12 * var(--px)); top: calc(13 * var(--px)) !important; }
+#pause { position: fixed; right: calc(var(--right) + 4 * var(--px)); top: calc(var(--top) + 5 * var(--px)); z-index: 2; }
+#score { position: absolute; left: 50%; top: calc(52 * var(--px)); transform: translateX(-50%); display: flex; gap: calc(3 * var(--px)); }
+.chip { position: relative; width: calc(45 * var(--px)); height: calc(20 * var(--px)); }
+.chip > * { position: absolute; }
+.chip .face { left: calc(1 * var(--px)); top: calc(-6 * var(--px)); }
+.chip .num { left: calc(27 * var(--px)); top: calc(3 * var(--px)); }
+.chip .crown { left: calc(10 * var(--px)); top: calc(-11 * var(--px)); visibility: hidden; }
+.chip.lead .crown { visibility: visible; }
+.chip.two .num { left: calc(24 * var(--px)); }
+.num i + i { margin-left: calc(-1 * var(--px)); }
+.chip.pop { animation: pop .3s steps(3); }
+@keyframes pop { 30% { transform: translateY(calc(-5 * var(--px))); filter: brightness(1.5); } }
+
+.pad { position: fixed; z-index: 2; }
+#slash { right: calc(var(--right) + 7 * var(--px)); bottom: calc(var(--bottom) + 12 * var(--px)); }
+#dash { right: calc(var(--right) + 72 * var(--px)); bottom: calc(var(--bottom) + 5 * var(--px)); }
+/* 再使用待ちは、暗くした同じ画像を上から縮めて見せる */
+#dash .wait { clip-path: inset(0 0 calc(100% - var(--wait, 0%)) 0); filter: brightness(.38) saturate(.4); }
+#stick { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
+#stick.on { display: block; }
+#stick img { position: absolute; left: calc(var(--w) * -.5 * var(--px)); top: calc(var(--h) * -.5 * var(--px)); }
+/* 操作の案内(最初の試合だけ): 動く → 斬る → 体当たり */
+#tip { display: none; position: absolute; bottom: calc(82 * var(--px)); animation: bob .8s steps(2) infinite; }
+#hud[data-tip] #tip { display: block; }
+#hud[data-tip=move] #tip { left: calc(8 * var(--px)); }
+#hud[data-tip=slash] #tip { right: calc(4 * var(--px)); }
+#hud[data-tip=dash] #tip { right: calc(62 * var(--px)); }
+@keyframes bob { 50% { margin-bottom: calc(3 * var(--px)); } }
+#demo { display: none; position: absolute; left: calc(28 * var(--px)); bottom: calc(8 * var(--px)); opacity: .9; }
+#hud[data-tip=move] #demo { display: grid; place-items: center; }
+#demo > * { grid-area: 1 / 1; }
+#demo .hand { margin: calc(34 * var(--px)) 0 0 calc(10 * var(--px)); }
+#demo .go { animation: drag 2.4s steps(6) infinite; }
+@keyframes drag { 0%, 100% { translate: 0 0; } 25%, 40% { translate: calc(20 * var(--px)) 0; } 65%, 80% { translate: calc(-14 * var(--px)) calc(-14 * var(--px)); } }
+/* マウスとキーボードの環境でだけ、対応するキーを見せる */
+.pc { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .pc { display: block; }
+  .pad .pc { place-self: start; margin: calc(-3 * var(--px)); }
+  .how .pc { margin: 0 calc((45 - var(--w, 45)) * .5 * var(--px)); }
+  body:not(.wide) #demo > :not(.pc) { display: none; }
+  .wide #demo .pc { position: absolute; left: calc(76 * var(--px)); }
+}
+
+/* ───── タイトル・ポーズ・結果 ───── */
+.screen { position: fixed; inset: 0; display: none; padding: calc(var(--top) + 8 * var(--px)) calc(var(--right) + 8 * var(--px)) calc(var(--bottom) + 10 * var(--px)) calc(var(--left) + 8 * var(--px)); }
+body[data-mode=title] #title, body[data-mode=pause] #menu, body[data-mode=result] #result { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--px)); z-index: 3; }
+.dim { background: #06123fb8; }
+.col { display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--px)); }
+body[data-mode=title] #title { justify-content: space-between; }
+#art { position: absolute; inset: 0; overflow: hidden; z-index: -1; background: #0061d6; }
+#art img { position: absolute; width: var(--aw, 100%); height: var(--ah, auto); left: var(--ax, 0); top: var(--ay, 0); }
+#title h1 { animation: float 3s steps(4) infinite alternate; }
+@keyframes float { to { transform: translateY(calc(4 * var(--px))); } }
+.foot { display: flex; flex-direction: column; align-items: center; gap: calc(3 * var(--px)); }
+#start { margin-top: calc(6 * var(--px)); }
+.how { align-items: flex-start; gap: calc(3 * var(--px)); margin-top: calc(6 * var(--px)); }
+.how p { display: flex; align-items: center; gap: calc(6 * var(--px)); }
+#sound { display: none; position: fixed; right: calc(var(--right) + 4 * var(--px)); top: calc(var(--top) + 5 * var(--px)); z-index: 4; }
+body:is([data-mode=title], [data-mode=pause], [data-mode=result]) #sound { display: grid; }
+body[data-mode=pause] #pause { visibility: hidden; }
+
+#rank { position: relative; z-index: 1; margin-bottom: calc(-16 * var(--px)); animation: drop .4s steps(5); }
+@keyframes drop { from { transform: translateY(calc(-60 * var(--px))); } }
+#board { width: calc(226 * var(--px)); height: calc(172 * var(--px)); padding: calc(21 * var(--px)) calc(17 * var(--px)) calc(15 * var(--px)); background: url(assets/hud/panel.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+.row { display: flex; align-items: center; height: calc(33 * var(--px)); padding: 0 calc(5 * var(--px)); gap: calc(5 * var(--px)); }
+.row.me { background: #2b6fe0aa; box-shadow: inset 0 0 0 var(--px) #ffce40; }
+.row .lvs { display: flex; align-items: flex-end; width: calc(24 * var(--px)); }
+.row .kos { display: flex; align-items: center; gap: calc(3 * var(--px)); width: calc(54 * var(--px)); }
+.row .downs { display: flex; align-items: center; gap: calc(3 * var(--px)); }
+
+/* ───── 横長の画面(PC・横持ち) ───── */
+.wide #clock { left: calc(4 * var(--px)); top: calc(46 * var(--px)); transform: none; }
+.wide #score { left: calc(6 * var(--px)); top: calc(102 * var(--px)); transform: none; display: grid; grid-template-columns: auto auto; gap: calc(10 * var(--px)) calc(4 * var(--px)); }
+.wide #title { align-items: flex-start !important; padding-left: calc(var(--left) + 5%); padding-bottom: calc(var(--bottom) + 5%); padding-top: calc(var(--top) + 6%); }
+.wide :is(#menu, #result) { flex-direction: row !important; gap: calc(24 * var(--px)) !important; }
+
+@media (prefers-reduced-motion: reduce) { #title h1, #tip, #rank, #demo .go { animation: none; } }
