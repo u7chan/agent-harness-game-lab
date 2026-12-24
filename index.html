@@ -6,12 +6,25 @@
 <title>Agent Harness Game Lab</title>
 <meta name="description" content="コーディングエージェントのハーネスとモデルごとに作ったブラウザゲームの一覧">
 <link rel="icon" href="data:,">
+<script>
+// 描画前に適用して、読み込み時のちらつきを防ぐ。保存がなければシステムに従う
+try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch { /* 保存できない環境 */ }
+</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121417);--fg:light-dark(#15181c,#f1f2f4);--sub:light-dark(#596069,#9aa2ac);--edge:light-dark(#15181c1f,#ffffff24)}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:72rem;margin:auto;padding:clamp(2rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) 4rem}
 h1{font-size:clamp(1.9rem,6vw,3.25rem);font-weight:800;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+header{display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:space-between;gap:1rem}
+#theme{display:flex;align-items:center;gap:.45rem;min-height:2.75rem;margin-left:auto;padding:0 .95rem;border:1px solid var(--edge);border-radius:.625rem;background:light-dark(#fff,#1d2025);color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
+#theme:hover{border-color:var(--sub)}
+#theme:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+#theme[hidden]{display:none}
+#theme b{font-weight:600}
+#theme svg{width:1.125rem;height:1.125rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 p{max-width:38em;margin-top:.9rem;color:var(--sub);line-height:1.75}
 p a{color:var(--fg);text-underline-offset:.2em}
 ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(13.5rem,42vw),1fr));gap:2.25rem clamp(.9rem,2.4vw,1.75rem);margin-top:clamp(2rem,5vw,3.25rem)}
@@ -30,7 +43,10 @@ a:focus-visible{outline:3px solid #2f7bff;outline-offset:4px;border-radius:.625r
 </head>
 <body>
 <main>
-  <h1>Agent Harness Game Lab</h1>
+  <header>
+    <h1>Agent Harness Game Lab</h1>
+    <button id="theme" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><b></b></button>
+  </header>
   <p>コーディングエージェントのハーネスとモデルごとに作ったブラウザゲームの一覧です。日付は更新日で、新しい順に並んでいます。<a href="https://github.com/u7chan/agent-harness-game-lab">ソースコード</a></p>
   <ul>
     <li><a href="20261224_claude_code_rune_break_arena__claude-opus-5-6-max/">
@@ -144,6 +160,27 @@ a:focus-visible{outline:3px solid #2f7bff;outline-offset:4px;border-radius:.625r
   </ul>
 </main>
 <script>
+// テーマ: システム → ライト → ダーク の順に切り替える
+const THEMES = {
+  system: ['システム', 'M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4'],
+  light: ['ライト', 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  dark: ['ダーク', 'M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z'],
+};
+const root = document.documentElement, button = document.querySelector('#theme');
+function showTheme() {
+  const [name, icon] = THEMES[root.dataset.theme || 'system'];
+  button.querySelector('b').textContent = name;
+  button.querySelector('path').setAttribute('d', icon);
+  button.setAttribute('aria-label', `テーマ: ${name}`);
+}
+button.addEventListener('click', () => {
+  const names = Object.keys(THEMES), next = names[(names.indexOf(root.dataset.theme || 'system') + 1) % 3];
+  if (next === 'system') delete root.dataset.theme; else root.dataset.theme = next;
+  try { if (next === 'system') localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch { /* 保存できない環境 */ }
+  showTheme();
+});
+showTheme(); button.hidden = false;
+
 // フォルダ名の日付(公開日)から3日間だけ NEW を付ける
 for (const a of document.querySelectorAll('li a')) {
   const [, y, m, d] = a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)_/);
