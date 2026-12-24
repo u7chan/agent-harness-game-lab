@@ -24,6 +24,10 @@
         let flames = [];
 let items = [];
         let keys = {};
+        const PLAYER_MOVE_FRAMES = 8;
+        const ENEMY_MOVE_FRAMES = 24;
+        let frame = 0;
+        let nextPlayerMove = 0;
 
 function hasBomb(x, y) {
   return bombs.some(b => b.x === x && b.y === y);
@@ -178,18 +182,17 @@ function initMap() {
                 map[0][j] = '#';
                 map[ROWS-1][j] = '#';
             }
-            
-
-Better simple inner walls.
 
             // Simple inner walls
-            const innerWalls = [[1,1],[1,4],[1,7],[1,10],[1,13],[3,3],[3,6],[3,9],[3,12],[5,2],[5,5],[5,8],[5,11],[7,1],[7,4],[7,7],[7,10],[9,3],[9,6],[9,9],[9,12],[11,2],[11,5],[11,8],[11,11]];
+            const innerWalls = [[1,4],[1,7],[1,10],[3,3],[3,6],[3,9],[3,12],[5,2],[5,5],[5,8],[5,11],[7,1],[7,4],[7,7],[7,10],[9,3],[9,6],[9,9],[9,12],[11,2],[11,5],[11,8],[11,11]];
             innerWalls.forEach(([y,x]) => map[y][x] = '#');
 
             // Soft blocks ~20 random
             let empties = [];
             for (let y = 1; y < ROWS - 1; y++) {
                 for (let x = 1; x < COLS - 1; x++) {
+                    // Keep the player's start corner clear so there is room to escape a bomb
+                    if (x <= 2 && y <= 2) continue;
                     if (map[y][x] === '.') empties.push([y, x]);
                 }
             }
@@ -219,10 +222,15 @@ Better simple inner walls.
               return;
             }
             // Player movement
-            if (keys['ArrowLeft']) player.move(-1, 0);
-            if (keys['ArrowRight']) player.move(1, 0);
-            if (keys['ArrowUp']) player.move(0, -1);
-            if (keys['ArrowDown']) player.move(0, 1);
+            frame++;
+            const dx = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
+            const dy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
+            if (!dx && !dy) nextPlayerMove = 0; // let quick taps through
+            if ((dx || dy) && frame >= nextPlayerMove) {
+              if (dx) player.move(dx, 0);
+              if (dy) player.move(0, dy);
+              nextPlayerMove = frame + PLAYER_MOVE_FRAMES;
+            }
 
             // Place bomb on space (debounce simple)
             if (keys['Space'] && player.bombCount < player.bombMax && map[player.y][player.x] === '.') {
@@ -231,7 +239,7 @@ Better simple inner walls.
             }
 
             // Enemies update
-            enemies.forEach(enemy => enemy.update());
+            if (frame % ENEMY_MOVE_FRAMES === 0) enemies.forEach(enemy => enemy.update());
 
             // Bombs update
             bombs.forEach(bomb => bomb.update());
