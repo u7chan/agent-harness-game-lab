@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07121e">
+<title>AXIS ZERO | 1 vs 1 メカバトル</title>
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="hangar.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="menu">
+<svg width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M7 2l10 10L7 22" stroke="currentColor" stroke-width="2.8" fill="none"/></symbol>
+    <symbol id="arrows" viewBox="0 0 51 32"><path fill="currentColor" d="M0 0h8l11 16L8 32H0l11-16z" opacity=".35"/><path fill="currentColor" d="M15 0h8l11 16-11 16h-8l11-16z" opacity=".65"/><path fill="currentColor" d="M30 0h8l11 16-11 16h-8l11-16z"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l9 3v8q-1 5-9 9-8-4-9-9V5zM12 5v14q6-3 6-7V7z" fill="currentColor" fill-rule="evenodd"/></symbol>
+    <symbol id="blade" viewBox="0 0 64 64"><path fill="currentColor" d="M54 4l-2 14-27 28-7-7 28-29zM12 32l19 19-4 4-7-7-10 11-6-6 11-10-8-7z"/><path d="M27 44L61 9 36 41z" fill="currentColor"/></symbol>
+    <symbol id="rifle" viewBox="0 0 72 54"><g transform="rotate(-26 36 27)" fill="currentColor"><path d="M3 19h12l6-4h27l5 4v9H37l-4 4h-4l-4 11h-8l3-13H13L4 35zM52 21h14v4H52zM66 19h5v8h-5zM34 31h8l3 10h-8zM24 9h18v4H24zM30 13h6v3h-6z"/><path d="M36 20h12v3H36z" fill="#193145"/></g></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="bars" viewBox="0 0 18 14"><path fill="currentColor" d="M0 9h4v5H0zM6 5h4v9H6zM12 0h4v14h-4z"/></symbol>
+  </defs>
+</svg>
+<main id="game">
+  <div id="hangar"></div>
+  <canvas id="world" aria-label="3D 機体プレビュー・対戦画面"></canvas>
+  <section id="garage" aria-label="出撃準備">
+    <header>
+      <h1>
+        <svg viewBox="0 0 88 56" aria-hidden="true"><path d="M0 53L40 2h17L18 53zM26 53L65 2l22 51H70l-9-22-7 9h6l5 13z" fill="currentColor"/></svg>
+        <span>AXIS ZERO</span>
+      </h1>
+      <div class="subtitle">1 VS 1<i></i>MECH DUEL</div>
+    </header>
+    <nav>
+      <button class="glass" id="help" aria-label="操作ガイド"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.3"/><path d="M9 9.1a3 3 0 1 1 4.8 2.4Q12 12.6 12 14v.6M12 16v2"/></svg><span>操作ガイド</span></button>
+      <button class="glass" id="fullscreen" aria-label="全画面表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+    </nav>
+    <div class="rotate"><svg viewBox="0 0 42 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 6C-8 9 2 19 21 19S50 9 28 6M15 14l7 5-7 4"/><path d="M21 1v12" stroke-dasharray="2 2"/></svg>ドラッグで機体回転</div>
+    <div class="loadout">
+      <section class="machine">
+        <h2>機体選択<span>FRAME</span></h2>
+        <div id="machines" class="options" role="group" aria-label="機体選択">
+          <button aria-label="ヴァンガード" aria-pressed="true"><img src="frame0.webp" alt=""><small>01</small></button>
+          <button aria-label="ケストレル" aria-pressed="false"><img src="frame1.webp" alt=""><small>02</small></button>
+          <button aria-label="バスティオン" aria-pressed="false"><img src="frame2.webp" alt=""><small>03</small></button>
+        </div>
+        <div class="description"><strong id="model">VANGUARD</strong><span id="type">標準型</span><div><svg><use href="#shield"/></svg>HP <b id="armor">9600</b></div></div>
+      </section>
+      <section class="map">
+        <h2>ステージ<span>STAGE</span></h2>
+        <div class="stage" id="stage">
+          <button id="prev" aria-label="前のステージ"><svg><use href="#chev"/></svg></button>
+          <button id="stageName" aria-label="ステージ切り替え"><span>アルプス基地</span><span class="steps"><i></i><i></i><i></i></span></button>
+          <button id="next" aria-label="次のステージ"><svg><use href="#chev"/></svg></button>
+        </div>
+      </section>
+      <section>
+        <h2>CPU レベル<span>DIFFICULTY</span></h2>
+        <div id="levels" class="options" role="group" aria-label="CPU レベル">
+          <button aria-pressed="false"><svg><use href="#bars"/></svg>EASY</button>
+          <button aria-pressed="true"><svg><use href="#bars"/></svg>NORMAL</button>
+          <button aria-pressed="false"><svg><use href="#bars"/></svg>HARD</button>
+        </div>
+      </section>
+      <button class="primary" id="launch">出撃<svg><use href="#arrows"/></svg></button>
+    </div>
+  </section>
+  <section id="hud" hidden aria-label="戦闘">
+    <div class="edge"></div>
+    <div id="motion"></div>
+    <div id="damage"></div>
+    <div class="top">
+      <div class="vitals" id="player"><div><small>YOU</small><b></b></div><div class="digits">HP <output>9600</output></div><div class="gauge"><i></i><i></i></div></div>
+      <button class="glass" id="pause" aria-label="一時停止"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+      <div class="vitals" id="enemy"><div><small>CPU</small><b></b></div><div class="digits">HP <output>9600</output></div><div class="gauge"><i></i><i></i></div></div>
+    </div>
+    <div id="lock">
+      <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor">
+        <circle r="43" stroke-dasharray="34.5 10.53" transform="rotate(7.5)" stroke-width="1.6"/>
+        <path d="M0-49v12M0 49V37M-49 0h12M49 0H37" stroke-width="2.8"/>
+        <path d="M-28-17v-10h11M28-17v-10H17M-28 17v10h11M28 17v10H17" stroke-width="1.8"/>
+      </svg>
+      <span id="threat"></span><span id="distance"></span><span id="hitmark"></span>
+    </div>
+    <div id="notice"></div>
+    <div class="controls">
+      <button id="sword" class="weapon" aria-label="近接ブレード"><svg><use href="#blade"/></svg><b>ブレード</b><em></em><kbd>J</kbd></button>
+      <div class="drive"><div id="moveHint">左右で回避<br>上下で接近・後退</div><div id="energy"><i></i><i></i><i></i></div><span>BOOST</span></div>
+      <button id="gun" class="weapon" aria-label="ライフル射撃"><svg><use href="#rifle"/></svg><b>ライフル</b><em></em><kbd>K</kbd></button>
+    </div>
+    <div id="signal"><b></b><span></span></div>
+  </section>
+  <aside id="panel" hidden aria-modal="true" role="dialog" aria-labelledby="panelTitle">
+    <div class="box">
+      <h2 id="panelTitle">操作ガイド</h2>
+      <button class="close" aria-label="閉じる"><svg><use href="#cross"/></svg></button>
+      <div id="guide">
+        <p>移動とロックオンは自動。相手の HP をゼロにすれば勝利です。</p>
+        <dl>
+          <dt>← →</dt><dd><b>左右にフリック</b>緊急回避<span>着弾や斬撃の直前がチャンス</span></dd>
+          <dt>↑ ↓</dt><dd><b>上下にスワイプ</b>上で接近、下で後退<span>ブーストは時間で回復</span></dd>
+          <dt><svg><use href="#blade"/></svg></dt><dd><b>ブレード</b>踏み込んで斬撃<span>遠い時は先に接近</span></dd>
+          <dt><svg><use href="#rifle"/></svg></dt><dd><b>ライフル</b>長押しで連射</dd>
+        </dl>
+        <p class="keys">PC　方向キー / WASD で移動　J で斬撃　K で射撃</p>
+      </div>
+      <div id="summary"></div>
+      <button class="primary" id="accept"></button>
+      <button class="secondary" id="return">格納庫に戻る</button>
+    </div>
+  </aside>
+  <div id="fallback" hidden>3D 描画を開始できませんでした。<br>WebGL が使えるブラウザで開いてください。</div>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="mechs.js"></script>
+<script src="arenas.js"></script>
+<script src="effects.js"></script>
+<script src="duel.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
