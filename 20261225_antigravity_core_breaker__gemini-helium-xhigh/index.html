@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#070b12">
+  <title>CORE BREAKER</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="CORE BREAKER 3Dロボット対戦"></canvas>
+
+  <!-- Title / Hangar Live 3D Showcase -->
+  <section id="title-screen">
+    <div class="title-top">
+      <div class="title-kicker">1VS1 ARMORED DUEL</div>
+      <h1 class="title-logo">CORE BREAKER</h1>
+    </div>
+
+    <div class="title-bottom">
+      <div class="mech-info-bar">
+        <div class="mech-head-row">
+          <span id="mech-title">VANGUARD-01</span>
+          <span id="mech-role">標準強襲型</span>
+        </div>
+        <div id="mech-loadout">ブレード / バースト</div>
+        <div class="stat-grid">
+          <div class="stat-item"><span class="stat-lbl">AP</span><div class="stat-track"><div id="stat-ap" class="stat-fill"></div></div></div>
+          <div class="stat-item"><span class="stat-lbl">SPD</span><div class="stat-track"><div id="stat-spd" class="stat-fill"></div></div></div>
+          <div class="stat-item"><span class="stat-lbl">RNG</span><div class="stat-track"><div id="stat-rng" class="stat-fill"></div></div></div>
+          <div class="stat-item"><span class="stat-lbl">MEL</span><div class="stat-track"><div id="stat-mel" class="stat-fill"></div></div></div>
+        </div>
+      </div>
+
+      <div class="selector-group">
+        <div class="sel-label">FRAME / 機体</div>
+        <div id="mech-list" class="chip-row"></div>
+      </div>
+
+      <div class="selector-group">
+        <div class="sel-label">SECTOR / ステージ</div>
+        <div id="stage-list" class="chip-row"></div>
+      </div>
+
+      <div class="selector-group">
+        <div class="sel-label">CPU LEVEL</div>
+        <div id="cpu-list" class="chip-row cpu-row"></div>
+      </div>
+
+      <button id="sortie-btn" type="button">SORTIE / 出撃</button>
+    </div>
+  </section>
+
+  <!-- Battle HUD -->
+  <div id="battle-hud" class="is-hidden">
+    <div id="hit-vignette"></div>
+    <div id="white-flash"></div>
+
+    <header class="hud-top">
+      <div id="p-card" class="ap-card player">
+        <div class="ap-meta"><span>YOU</span><span id="p-name">VANGUARD</span></div>
+        <div class="ap-num-row"><span class="ap-unit">AP</span><span id="p-ap-num" class="ap-num">12000</span></div>
+        <div class="ap-bar-track"><div id="p-ap-bar" class="ap-bar-fill"></div></div>
+      </div>
+
+      <div class="hud-center-top">
+        <div id="timer-num">02:00</div>
+        <div class="top-utils">
+          <button id="pause-btn" class="icon-btn" type="button" aria-label="一時停止">
+            <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button id="mute-btn" class="icon-btn" type="button" aria-label="ミュート"></button>
+        </div>
+      </div>
+
+      <div id="e-card" class="ap-card enemy">
+        <div class="ap-meta"><span id="e-lvl-badge">LV2</span><span id="e-name">STRIDER</span></div>
+        <div class="ap-num-row"><span class="ap-unit">AP</span><span id="e-ap-num" class="ap-num">09600</span></div>
+        <div class="ap-bar-track"><div id="e-ap-bar" class="ap-bar-fill"></div></div>
+      </div>
+    </header>
+
+    <div id="fcs-reticle" class="is-hidden">
+      <div class="ret-box"></div>
+      <div id="ret-warn">ALERT</div>
+      <div id="ret-dist">28m</div>
+    </div>
+
+    <div id="damage-layer"></div>
+    <div id="announce-banner"></div>
+    <div id="swipe-hint">← → 回避 / ↑ ↓ 接近・後退</div>
+
+    <div class="en-meter">
+      <div class="en-label-row"><span>EN</span><span id="en-num">100</span></div>
+      <div class="en-track"><div id="en-arc-fill"></div></div>
+    </div>
+
+    <!-- Exactly 2 HUD weapon buttons -->
+    <button id="btn-melee" class="weapon-btn" type="button" aria-label="近距離武器">
+      <svg class="ring-svg" viewBox="0 0 96 96">
+        <circle class="ring-bg" cx="48" cy="48" r="42"></circle>
+        <circle id="melee-ring" class="ring-fg" cx="48" cy="48" r="42"></circle>
+      </svg>
+      <svg class="wp-icon" viewBox="0 0 24 24">
+        <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
+      </svg>
+      <span id="btn-melee-name" class="wp-name">ブレード</span>
+      <span id="btn-melee-sub" class="wp-sub">READY</span>
+    </button>
+
+    <button id="btn-ranged" class="weapon-btn" type="button" aria-label="遠距離武器">
+      <svg class="ring-svg" viewBox="0 0 96 96">
+        <circle class="ring-bg" cx="48" cy="48" r="42"></circle>
+        <circle id="ranged-ring" class="ring-fg" cx="48" cy="48" r="42"></circle>
+      </svg>
+      <svg class="wp-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
+      </svg>
+      <span id="btn-ranged-name" class="wp-name">バースト</span>
+      <span id="btn-ranged-sub" class="wp-sub">24/24</span>
+    </button>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="modal-overlay is-hidden">
+    <div class="modal-card">
+      <div class="pause-title">PAUSED</div>
+      <div class="modal-actions">
+        <button id="resume-btn" class="btn-act primary" type="button">RESUME</button>
+        <button id="pause-hangar-btn" class="btn-act" type="button">HANGAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Result Overlay -->
+  <div id="result-overlay" class="modal-overlay is-hidden">
+    <div class="modal-card">
+      <div id="result-banner">TARGET DESTROYED</div>
+      <div id="result-sub">敵機大破・作戦成功</div>
+      <div class="result-stats">
+        <div class="res-item"><span>TIME</span><b id="res-time">00:42</b></div>
+        <div class="res-item"><span>REMAIN AP</span><b id="res-p-ap">08420</b></div>
+        <div class="res-item"><span>QB DODGE</span><b id="res-dodges">12</b></div>
+      </div>
+      <div class="modal-actions">
+        <button id="rematch-btn" class="btn-act primary" type="button">REMATCH</button>
+        <button id="hangar-btn" class="btn-act" type="button">HANGAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic scripts so it works both via static server and file:// with zero build -->
+  <script src="vendor/three.bundle.js"></script>
+  <script src="src/constants.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/textures.js"></script>
+  <script src="src/mechs.js"></script>
+  <script src="src/stages.js"></script>
+  <script src="src/vfx.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/hud.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
