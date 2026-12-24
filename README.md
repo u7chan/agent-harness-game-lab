@@ -4,4 +4,4 @@ Small browser game experiments created with different coding agent harnesses and
 
 Play: https://u7chan.github.io/agent-harness-game-lab/
 
-The game list lives only in `index.html`. Add a line there when adding a game.
+Maintenance rules: see [AGENTS.md](AGENTS.md).
