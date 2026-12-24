@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070a10">
+  <title>IRON ECLIPSE — 3D High-Speed Mech Arena</title>
+  <link rel="icon" href="assets/ui/emblem_vanguard.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Live 3D WebGL Viewport -->
+  <div id="canvas-wrap"></div>
+
+  <!-- 1. ASSET PRELOADER / BOOT SCREEN -->
+  <section id="screen-boot" class="screen active">
+    <img class="boot-logo" src="assets/ui/title_logo.png" alt="IRON ECLIPSE">
+    <div class="boot-box">
+      <div class="boot-bar-track"><div id="boot-bar-fill"></div></div>
+      <div class="boot-meta">
+        <span id="boot-status">INITIALIZING SYSTEMS...</span>
+        <span id="boot-percent">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TITLE SCREEN (Live Idling 3D Mech Background) -->
+  <section id="screen-title" class="screen">
+    <div class="title-top-bar">
+      <div class="sys-tag">TACTICAL FCS // VER 2.6</div>
+      <button type="button" class="btn-mute-toggle">AUDIO ON</button>
+    </div>
+
+    <div class="title-hero">
+      <img class="title-logo-img" src="assets/ui/title_logo.png" alt="IRON ECLIPSE">
+      <div class="title-subtitle">1VS1 HIGH-SPEED MECH ARENA</div>
+    </div>
+
+    <div class="title-bottom">
+      <button id="btn-title-start" type="button" class="tac-btn primary">ENTER HANGAR // 出撃準備</button>
+      <div class="title-hint">SWIPE TO BOOST &bull; 2-BUTTON TACTICAL COMBAT</div>
+    </div>
+  </section>
+
+  <!-- 3. GARAGE / SORTIE PREPARATION SCREEN -->
+  <section id="screen-garage" class="screen">
+    <div id="garage-preview-zone">
+      <div class="garage-topbar">
+        <button id="btn-garage-back" type="button" class="tac-btn secondary garage-back-btn">&lt; TITLE</button>
+        <div class="garage-title-chip">HANGAR // SORTIE PREP</div>
+        <button type="button" class="btn-mute-toggle">AUDIO ON</button>
+      </div>
+
+      <div class="garage-rotate-hint">&lt; DRAG TO INSPECT 3D FRAME &gt;</div>
+
+      <div class="garage-unit-overlay">
+        <div class="garage-id-block">
+          <div class="garage-id-head">
+            <img id="garage-emblem" src="assets/ui/emblem_vanguard.png" alt="">
+            <div>
+              <div id="garage-code">AEGIS-04</div>
+              <div id="garage-name">VANGUARD</div>
+            </div>
+          </div>
+          <div id="garage-role">中量バランス型 // TACTICAL ALL-ROUNDER</div>
+          <div class="garage-weapons">
+            <span>L-ARM: <b id="garage-melee-name">PULSE BLADE</b></span>
+            <span>R-ARM: <b id="garage-ranged-name">3-RD BURST RIFLE</b></span>
+          </div>
+        </div>
+
+        <div class="garage-stats-card">
+          <div class="stat-row">
+            <div class="stat-head"><span>AP</span><b id="stat-ap-val">11200</b></div>
+            <div class="stat-track"><div id="stat-ap-bar" class="stat-fill" style="width:70%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>MOBILITY</span></div>
+            <div class="stat-track"><div id="stat-mob-bar" class="stat-fill" style="width:78%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>FIREPOWER</span></div>
+            <div class="stat-track"><div id="stat-fire-bar" class="stat-fill" style="width:80%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-head"><span>EN OUTPUT</span></div>
+            <div class="stat-track"><div id="stat-en-bar" class="stat-fill" style="width:80%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="garage-drawer">
+      <div id="garage-desc">装甲・機動力・火力のすべてを高水準で両立した標準戦術機。</div>
+
+      <div class="garage-tabs">
+        <button type="button" class="garage-tab-btn active" data-tab="unit">01 UNIT 自機</button>
+        <button type="button" class="garage-tab-btn" data-tab="stage">02 STAGE 戦場</button>
+        <button type="button" class="garage-tab-btn" data-tab="opponent">03 ENEMY 敵機</button>
+      </div>
+
+      <div id="tab-unit" class="garage-tab-panel active">
+        <div id="unit-grid"></div>
+      </div>
+
+      <div id="tab-stage" class="garage-tab-panel">
+        <div id="stage-grid"></div>
+      </div>
+
+      <div id="tab-opponent" class="garage-tab-panel">
+        <div id="cpu-grid"></div>
+        <div class="enemy-row-label">OPPONENT FRAME // 対戦機体</div>
+        <div id="enemy-grid"></div>
+      </div>
+
+      <div class="sortie-footer">
+        <div id="sortie-summary">VANGUARD // ORBITAL DECK // VS RANDOM (LV.2 VETERAN)</div>
+        <button id="btn-launch-sortie" type="button" class="tac-btn primary">LAUNCH SORTIE // 出撃</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 1VS1 BATTLE SCREEN -->
+  <section id="screen-battle" class="screen">
+    <img id="damage-overlay" src="assets/ui/damage_overlay.png" alt="">
+
+    <div class="battle-top-hud">
+      <!-- Player Digital AP Panel -->
+      <div id="hud-p-ap-box" class="ap-panel player-panel">
+        <div class="ap-header">
+          <img id="hud-p-emblem" class="hud-emblem" src="assets/ui/emblem_vanguard.png" alt="">
+          <span id="hud-p-name" class="hud-unit-name">AEGIS-04 VANGUARD</span>
+        </div>
+        <div id="hud-p-ap" class="ap-digital">AP 11200</div>
+        <div class="hp-bar-track">
+          <div id="hud-p-hp-trail" class="hp-bar-trail" style="width:100%"></div>
+          <div id="hud-p-hp-fill" class="hp-bar-fill" style="width:100%"></div>
+        </div>
+        <div id="hud-p-low-warn">WARNING // AP CRITICAL</div>
+      </div>
+
+      <!-- Center Match Telemetry -->
+      <div class="battle-center-hud" data-hud-btn="1">
+        <div class="timer-box">
+          <div id="hud-timer">00:00.00</div>
+          <div id="hud-dist">68m</div>
+        </div>
+        <div class="battle-mini-btns">
+          <button type="button" class="btn-mute-toggle mini-hud-btn" data-hud-btn="1">AUDIO ON</button>
+          <button id="btn-battle-abort" type="button" class="mini-hud-btn" data-hud-btn="1">MENU</button>
+        </div>
+      </div>
+
+      <!-- Enemy Digital AP Panel -->
+      <div id="hud-e-ap-box" class="ap-panel enemy-panel">
+        <div class="ap-header">
+          <img id="hud-e-emblem" class="hud-emblem" src="assets/ui/emblem_falcon.png" alt="">
+          <span id="hud-e-name" class="hud-unit-name">VEX-01 FALCON</span>
+          <span id="hud-e-cpu" class="hud-cpu-badge">LV.2</span>
+        </div>
+        <div id="hud-e-ap" class="ap-digital">AP 08600</div>
+        <div class="hp-bar-track">
+          <div id="hud-e-hp-trail" class="hp-bar-trail" style="width:100%"></div>
+          <div id="hud-e-hp-fill" class="hp-bar-fill" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D-Projected Lock-On Reticle -->
+    <div id="reticle-wrap">
+      <img id="reticle-img" src="assets/ui/reticle_lock.png" alt="">
+      <div class="reticle-telemetry">
+        <span id="reticle-tag">FCS LOCK</span>
+        <span id="reticle-dist">34m</span>
+      </div>
+    </div>
+
+    <!-- Countdown & Swipe Feedback -->
+    <div id="battle-countdown"></div>
+    <div id="swipe-feedback" class="swipe-feedback"></div>
+    <div id="swipe-hint">左右スワイプ: 回避 &bull; 上: 急接近 &bull; 下: 後退</div>
+
+    <!-- Bottom HUD: Thin EN Gauge + ONLY TWO Action Buttons -->
+    <div class="battle-bottom-hud">
+      <div id="hud-en-wrap">
+        <span class="en-label">EN</span>
+        <div class="en-track"><div id="hud-en-fill"></div></div>
+      </div>
+
+      <div class="action-btn-row">
+        <button id="btn-melee" type="button" class="weapon-btn" data-hud-btn="1" aria-label="近接攻撃">
+          <img src="assets/ui/icon_melee.png" alt="MELEE">
+          <div id="melee-cd-fill"></div>
+          <span id="melee-weapon-label" class="weapon-btn-tag">MELEE</span>
+        </button>
+
+        <button id="btn-ranged" type="button" class="weapon-btn" data-hud-btn="1" aria-label="射撃攻撃">
+          <img src="assets/ui/icon_ranged.png" alt="RANGED">
+          <span id="ranged-weapon-label" class="weapon-btn-tag">RANGED</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. RESULT SCREEN -->
+  <section id="screen-result" class="screen">
+    <div class="result-panel">
+      <div id="res-banner" class="res-banner win">VICTORY</div>
+      <div id="res-sub">TARGET DESTROYED // MISSION ACCOMPLISHED</div>
+      <div id="res-matchup">AEGIS-04 VANGUARD VS VEX-01 FALCON</div>
+
+      <div class="res-stats-grid">
+        <div class="res-stat-cell">
+          <div class="res-stat-k">REMAINING AP</div>
+          <div id="res-ap" class="res-stat-v">8420 / 11200</div>
+        </div>
+        <div class="res-stat-cell">
+          <div class="res-stat-k">CLEAR TIME</div>
+          <div id="res-time" class="res-stat-v">00:34.12</div>
+        </div>
+        <div class="res-stat-cell">
+          <div class="res-stat-k">TOTAL DAMAGE</div>
+          <div id="res-dmg" class="res-stat-v">8600</div>
+        </div>
+        <div class="res-stat-cell">
+          <div class="res-stat-k">QUICK BOOSTS</div>
+          <div id="res-qb" class="res-stat-v">12</div>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <button id="btn-rematch" type="button" class="tac-btn primary">REMATCH<span class="btn-sub-ja">再戦</span></button>
+        <button id="btn-res-garage" type="button" class="tac-btn secondary">GARAGE<span class="btn-sub-ja">機体変更</span></button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

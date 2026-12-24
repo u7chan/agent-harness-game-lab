@@ -1,0 +1,86 @@
+{
+  "bgm_garage": {
+    "file": "bgm_garage.mp3",
+    "duration": 21.818185941043083
+  },
+  "bgm_battle": {
+    "file": "bgm_battle.mp3",
+    "duration": 27.042244897959183
+  },
+  "jingle_victory": {
+    "file": "jingle_victory.mp3",
+    "duration": 4.599977324263039
+  },
+  "jingle_defeat": {
+    "file": "jingle_defeat.mp3",
+    "duration": 4.599977324263039
+  },
+  "se_boost_loop": {
+    "file": "se_boost_loop.wav",
+    "duration": 2.0
+  },
+  "se_quick_boost": {
+    "file": "se_quick_boost.mp3",
+    "duration": 0.68
+  },
+  "se_assault_boost": {
+    "file": "se_assault_boost.mp3",
+    "duration": 0.85
+  },
+  "se_melee_swing": {
+    "file": "se_melee_swing.mp3",
+    "duration": 0.48
+  },
+  "se_melee_hit": {
+    "file": "se_melee_hit.mp3",
+    "duration": 0.64
+  },
+  "se_pile_bunker": {
+    "file": "se_pile_bunker.mp3",
+    "duration": 0.82
+  },
+  "se_rifle_shot": {
+    "file": "se_rifle_shot.mp3",
+    "duration": 0.28
+  },
+  "se_bazooka_shot": {
+    "file": "se_bazooka_shot.mp3",
+    "duration": 0.72
+  },
+  "se_laser_shot": {
+    "file": "se_laser_shot.mp3",
+    "duration": 0.38
+  },
+  "se_hit_metal": {
+    "file": "se_hit_metal.mp3",
+    "duration": 0.36
+  },
+  "se_lockon": {
+    "file": "se_lockon.mp3",
+    "duration": 0.22
+  },
+  "se_ap_low": {
+    "file": "se_ap_low.mp3",
+    "duration": 0.62
+  },
+  "se_explosion": {
+    "file": "se_explosion.mp3",
+    "duration": 2.65
+  },
+  "se_ui_cursor": {
+    "file": "se_ui_cursor.mp3",
+    "duration": 0.08498866213151927
+  },
+  "se_ui_confirm": {
+    "file": "se_ui_confirm.mp3",
+    "duration": 0.28
+  },
+  "se_countdown_tick": {
+    "file": "se_countdown_tick.mp3",
+    "duration": 0.26
+  },
+  "se_countdown_go": {
+    "file": "se_countdown_go.mp3",
+    "duration": 0.78
+  }
+}
