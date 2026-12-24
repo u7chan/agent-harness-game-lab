@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>BOMBER SPARK — モバイル対応ボンバーマン風ゲーム</title>
+  <link rel="icon" href="./assets/icon-bomb.webp">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="hud" aria-label="ゲームステータス">
+      <div class="hud-left">
+        <span id="hud-stage" class="pill pill-stage">STAGE 1/5</span>
+        <div id="hud-hearts" class="hearts" aria-label="ライフ"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="score-wrap">
+          <span class="label">SCORE</span>
+          <strong id="hud-score">000000</strong>
+        </div>
+        <div id="hud-target" class="target-pill">
+          <img class="ui-icon" src="./assets/icon-enemy.webp" alt="">
+          <span>4</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-chips" aria-label="パワーアップ">
+          <span class="chip" title="ボム数"><img class="ui-icon" src="./assets/icon-bomb.webp" alt=""><b id="stat-bombs">1</b></span>
+          <span class="chip" title="火力"><img class="ui-icon" src="./assets/icon-fire.webp" alt=""><b id="stat-fire">2</b></span>
+          <span class="chip" title="スピード"><img class="ui-icon" src="./assets/icon-speed.webp" alt=""><b id="stat-speed">1</b></span>
+          <span id="chip-kick" class="chip chip-perk is-off" title="キック"><img class="ui-icon" src="./assets/icon-kick.webp" alt="キック"></span>
+          <span id="chip-remote" class="chip chip-perk is-off" title="リモコン起爆"><img class="ui-icon" src="./assets/icon-remote.webp" alt="リモコン"></span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-touch-toggle" class="icon-btn" type="button" title="タッチ操作表示切替" aria-label="タッチ操作表示切替">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 12.5h4M9 10.5v4M15.5 11.5h.01M17.5 13.5h.01"/></svg>
+          </button>
+          <button id="btn-sound" class="icon-btn" type="button" title="サウンド切替" aria-label="サウンド切替">
+            <svg id="sound-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" title="ポーズ" aria-label="ポーズ">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="play-area">
+      <div id="left-controls" class="touch-zone touch-left" aria-label="移動コントローラー">
+        <div id="dpad" class="dpad" role="group" aria-label="方向パッド">
+          <div class="dpad-arm dpad-up" data-dir="up"></div>
+          <div class="dpad-arm dpad-right" data-dir="right"></div>
+          <div class="dpad-arm dpad-down" data-dir="down"></div>
+          <div class="dpad-arm dpad-left" data-dir="left"></div>
+          <div id="dpad-thumb" class="dpad-thumb"></div>
+        </div>
+      </div>
+
+      <div id="stage-wrap" class="stage-wrap">
+        <div id="board-topbar" class="board-topbar">
+          <div id="stage-subbar" class="stage-subbar">
+            <span id="subbar-name" class="subbar-name">STAGE 1 — 草原の遺跡</span>
+            <span id="subbar-timer" class="subbar-timer">⏱ 00:00</span>
+          </div>
+          <div id="boss-hud" class="boss-hud hidden" aria-live="polite">
+            <img class="boss-avatar" src="./assets/boss-portrait.webp" alt="">
+            <div class="boss-hud-info">
+              <div class="boss-hud-row">
+                <span class="boss-name">爆炎機甲王 イグニス</span>
+                <span id="boss-phase" class="boss-phase">PHASE 1</span>
+              </div>
+              <div class="boss-bar-track">
+                <div id="boss-bar-fill" class="boss-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="game-canvas" width="624" height="528"></canvas>
+
+        <div id="stage-banner" class="stage-banner hidden" aria-live="polite">
+          <div id="banner-sub" class="banner-sub">STAGE 1</div>
+          <h2 id="banner-title" class="banner-title">草原の遺跡</h2>
+        </div>
+
+        <div id="toast" class="toast hidden" aria-live="polite"></div>
+
+        <!-- Title Overlay -->
+        <section id="overlay-title" class="overlay">
+          <div class="modal modal-title">
+            <div class="title-hero-wrap">
+              <img class="title-hero-img" src="./assets/title-hero.webp" alt="BOMBER SPARK キービジュアル">
+              <div class="title-hero-fade"></div>
+              <span class="badge-top badge-overlay">5 STAGES • BOSS BATTLE</span>
+            </div>
+            <h1 class="game-title">BOMBER<span>SPARK</span></h1>
+            <p class="subtitle">ブロックを壊してパワーアップ！ステージ5の魔王を撃破しよう。</p>
+            <div class="guide-grid">
+              <div class="guide-card">
+                <img class="g-img" src="./assets/icon-bomb.webp" alt="">
+                <b>爆破＆連鎖</b>
+                <small>壁や敵を一網打尽</small>
+              </div>
+              <div class="guide-card">
+                <img class="g-img" src="./assets/icon-fire.webp" alt="">
+                <b>サクサク強化</b>
+                <small>火力・ボム・特殊技</small>
+              </div>
+              <div class="guide-card">
+                <img class="g-img g-round" src="./assets/boss-portrait.webp" alt="">
+                <b>最終ボス戦</b>
+                <small>ステージ5の魔王討伐</small>
+              </div>
+            </div>
+            <div id="best-score-line" class="best-score hidden">
+              <img class="ui-icon" src="./assets/icon-trophy.webp" alt="">
+              <span>BEST: <strong id="best-score-val">0</strong></span>
+            </div>
+            <button id="btn-start" class="primary-btn" type="button">ゲームスタート</button>
+            <p class="controls-hint">操作: 方向パッド / WASD・矢印キー ＋ ボム / Space・Z</p>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="overlay-pause" class="overlay hidden">
+          <div class="modal">
+            <div class="badge-top">SYSTEM PAUSED</div>
+            <h2>PAUSE</h2>
+            <p class="modal-desc">休憩中 — 準備ができたら再開してください。</p>
+            <div class="modal-btns">
+              <button id="btn-resume" class="primary-btn" type="button">再開する</button>
+              <button id="btn-restart-stage-pause" class="secondary-btn" type="button">このステージをやり直す</button>
+              <button id="btn-quit" class="ghost-btn" type="button">タイトルに戻る</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stage Clear Overlay -->
+        <section id="overlay-clear" class="overlay hidden">
+          <div class="modal">
+            <img class="modal-emblem" src="./assets/icon-trophy.webp" alt="">
+            <div class="badge-top badge-win">STAGE CLEAR!</div>
+            <h2 id="clear-title">STAGE 1 突破！</h2>
+            <div class="stats-summary">
+              <div><span>クリアタイム</span><strong id="clear-time">00:24</strong></div>
+              <div><span>ステージスコア</span><strong id="clear-score">+1,200</strong></div>
+              <div><span>ライフ回復</span><strong id="clear-heal">+1</strong></div>
+            </div>
+            <button id="btn-next-stage" class="primary-btn" type="button">次のステージへ →</button>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="overlay-gameover" class="overlay hidden">
+          <div class="modal">
+            <img class="modal-emblem" src="./assets/icon-enemy.webp" alt="">
+            <div class="badge-top badge-lose">DEFEATED</div>
+            <h2>GAME OVER</h2>
+            <p id="gameover-desc" class="modal-desc">やられてしまった…！装備を引き継いで再挑戦できます。</p>
+            <div class="stats-summary">
+              <div><span>到達ステージ</span><strong id="go-stage">STAGE 1</strong></div>
+              <div><span>合計スコア</span><strong id="go-score">0</strong></div>
+            </div>
+            <div class="modal-btns">
+              <button id="btn-retry-stage" class="primary-btn" type="button">このステージからリトライ</button>
+              <button id="btn-new-run" class="secondary-btn" type="button">ステージ1からやり直す</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Victory Overlay -->
+        <section id="overlay-victory" class="overlay hidden">
+          <div class="modal modal-victory">
+            <div class="victory-header">
+              <img class="modal-emblem" src="./assets/icon-trophy.webp" alt="">
+              <div class="rank-badge" id="victory-rank">S</div>
+            </div>
+            <div class="badge-top badge-gold">ALL 5 STAGES COMPLETE!</div>
+            <h2>MISSION COMPLETE!</h2>
+            <p class="modal-desc">爆炎機甲王イグニスを撃破し、完全制覇を達成しました！</p>
+            <div class="stats-summary">
+              <div><span>最終スコア</span><strong id="vic-score">0</strong></div>
+              <div><span>トータルタイム</span><strong id="vic-time">02:15</strong></div>
+              <div><span>残ライフ</span><strong id="vic-hearts">3</strong></div>
+            </div>
+            <div class="modal-btns">
+              <button id="btn-play-again" class="primary-btn" type="button">もう一度遊ぶ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="right-controls" class="touch-zone touch-right" aria-label="アクションボタン">
+        <button id="btn-remote" class="remote-btn hidden" type="button" aria-label="リモコン起爆">
+          <span class="btn-tag btn-tag-cyan">起爆</span>
+        </button>
+        <button id="btn-bomb" class="bomb-btn" type="button" aria-label="ボムを置く">
+          <span class="btn-tag">BOMB</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="desktop-footer" aria-hidden="true">
+      <span>移動: WASD / 矢印キー</span>
+      <span>ボム: Space / Z / Enter</span>
+      <span>リモコン起爆: X / K</span>
+      <span>ポーズ: P / Esc</span>
+    </footer>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

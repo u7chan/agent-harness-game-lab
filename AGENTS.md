@@ -20,6 +20,7 @@
 - フォルダ名: `YYYYMMDD_<harness>_<game>__<model>-<effort>/`
 - `bomberman-clone/` と `breakout-clone/` は同じお題の比較用。配下は `YYYYMMDD_<harness>_<model>/`
 - 各フォルダに `index.html` を置き、ビルドもサーバーもなしで動く静的ファイルにする
+- 再現・別モデル比較のベンチマーク用に、ユーザーからのプロンプトをゲームフォルダ内の `prompt.txt` に残す
 - サブパスで配信されるので、アセットは相対パスで参照する（`/` 始まりは不可）
 - ルートの `.nojekyll` は消さない（Jekyll の変換を止めている）
 - リポジトリもサイトも公開なので、秘密情報や個人情報を入れない
