@@ -7,46 +7,140 @@
 <meta name="description" content="コーディングエージェントのハーネスとモデルごとに作ったブラウザゲームの一覧">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fafaf8,#161718);--fg:light-dark(#1d1f21,#ececea);--sub:light-dark(#5c6166,#a3a8ad);--line:light-dark(#dcdcd7,#34373a);--hover:light-dark(#efefeb,#212325)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
-main{max-width:46rem;margin:auto;padding:2.5rem 1rem}
-h1{margin:0;font-size:1.7rem;line-height:1.3}
-p{margin:.5rem 0 1.5rem;color:var(--sub)}
-ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-li{border-bottom:1px solid var(--line)}
-li a{display:grid;grid-template-columns:1fr auto;gap:0 1rem;padding:.8rem .5rem;color:inherit;text-decoration:none}
-li a:hover{background:var(--hover)}
-a:focus-visible{outline:2px solid;outline-offset:-2px}
-strong,span{grid-column:1;min-width:0;overflow-wrap:anywhere}
-span,time{color:var(--sub);font-size:.875rem}
-time{grid-column:2;grid-row:1;line-height:1.85}
-.new{display:inline-block;padding:.1rem .4rem;border-radius:.25rem;background:#c81e3a;color:#fff;font-size:.6875rem;line-height:1.3;letter-spacing:.04em;vertical-align:.15em}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121417);--fg:light-dark(#15181c,#f1f2f4);--sub:light-dark(#596069,#9aa2ac);--edge:light-dark(#15181c1f,#ffffff24)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:72rem;margin:auto;padding:clamp(2rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) 4rem}
+h1{font-size:clamp(1.9rem,6vw,3.25rem);font-weight:800;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+p{max-width:38em;margin-top:.9rem;color:var(--sub);line-height:1.75}
+p a{color:var(--fg);text-underline-offset:.2em}
+ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(13.5rem,42vw),1fr));gap:2.25rem clamp(.9rem,2.4vw,1.75rem);margin-top:clamp(2rem,5vw,3.25rem)}
+li a{display:block;color:inherit;text-decoration:none}
+li div{position:relative;transition:transform .2s ease-out}
+li img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:.625rem;outline:1px solid var(--edge);outline-offset:-1px}
+strong{display:block;margin:.8rem 0 .25rem;font-size:1.0625rem;line-height:1.35;overflow-wrap:anywhere}
+span,time{display:block;font-size:.8125rem;line-height:1.55}
+.model,time{color:var(--sub);overflow-wrap:anywhere}
+time{font-variant-numeric:tabular-nums}
+.new{position:absolute;bottom:.5rem;left:.5rem;padding:.3rem .55rem;border-radius:.3rem;background:#ffd60a;color:#15181c;font-size:.75rem;font-weight:800;line-height:1;letter-spacing:.03em;box-shadow:0 1px 4px #0006}
+a:focus-visible{outline:3px solid #2f7bff;outline-offset:4px;border-radius:.625rem}
+@media (hover:hover){li a:hover div{transform:translateY(-4px)}li a:hover strong{text-decoration:underline;text-underline-offset:.2em}}
+@media (prefers-reduced-motion:reduce){li div{transition:none}li a:hover div{transform:none}}
 </style>
 </head>
 <body>
 <main>
   <h1>Agent Harness Game Lab</h1>
-  <p>コーディングエージェントのハーネスとモデルごとに作ったブラウザゲームの一覧です。日付は更新日で、新しい順に並んでいます。<a href="https://github.com/u7chan/agent-harness-game-lab" style="color:inherit">ソースコード</a></p>
+  <p>コーディングエージェントのハーネスとモデルごとに作ったブラウザゲームの一覧です。日付は更新日で、新しい順に並んでいます。<a href="https://github.com/u7chan/agent-harness-game-lab">ソースコード</a></p>
   <ul>
-    <li><a href="20261224_claude_code_rune_break_arena__claude-opus-5-6-max/"><strong>ルーンブレイク</strong><span>Claude Code · claude-opus-5-6-max</span><time datetime="2026-12-24">2026-12-24</time></a></li>
-    <li><a href="bomberman-clone/20260228_opencode_grok-4-1-fast/"><strong>Bomberman Clone</strong><span>OpenCode · grok-4-1-fast</span><time datetime="2026-12-24">2026-12-24</time></a></li>
-    <li><a href="20261224_antigravity_sky_rune_arena__gemini-helium-xhigh/"><strong>Sky Rune Arena</strong><span>Antigravity · gemini-helium-xhigh</span><time datetime="2026-12-24">2026-12-24</time></a></li>
-    <li><a href="20261224_codex_sky_arena_knockout__gpt-6.3-astra-medium/"><strong>Sky Arena • Knockout</strong><span>Codex · gpt-6.3-astra-medium</span><time datetime="2026-12-24">2026-12-24</time></a></li>
-    <li><a href="20261222_claude_code_bubble_shooter__claude-sonnet-5-6-low/"><strong>ぷくぷくバブル</strong><span>Claude Code · claude-sonnet-5-6-low</span><time datetime="2026-12-22">2026-12-22</time></a></li>
-    <li><a href="bomberman-clone/20261222_antigravity_gemini-helium-xhigh/"><strong>Bomberman Clone (Mobile)</strong><span>Antigravity · gemini-helium-xhigh</span><time datetime="2026-12-22">2026-12-22</time></a></li>
-    <li><a href="20261221_agy_arc_strike_monster_slingshot__gemini-helium-xhigh/"><strong>アークストライク | ARC STRIKE</strong><span>Antigravity · gemini-helium-xhigh</span><time datetime="2026-12-21">2026-12-21</time></a></li>
-    <li><a href="20261220_antigravity_poko_run_mobile_platformer__gemini-4-neon-xhigh/"><strong>POKO RUN - そらのぼうけん</strong><span>Antigravity · gemini-4-neon-xhigh</span><time datetime="2026-12-20">2026-12-20</time></a></li>
-    <li><a href="20261220_codex_candyland_rabbit_princess_ball_toss__gpt-6.3-astra-low/"><strong>うさぎひめの おかしのたまいれ</strong><span>Codex · gpt-6.3-astra-low</span><time datetime="2026-12-20">2026-12-20</time></a></li>
-    <li><a href="20261220_codex_pandadash__gpt-6.3-astra-low/"><strong>PANDA DASH | 風車の谷</strong><span>Codex · gpt-6.3-astra-low</span><time datetime="2026-12-20">2026-12-20</time></a></li>
-    <li><a href="20261220_codex_sky_arena_knockout__gpt-6.3-astra-low/"><strong>天空ノックアウト</strong><span>Codex · gpt-6.3-astra-low</span><time datetime="2026-12-20">2026-12-20</time></a></li>
-    <li><a href="20261220_codex_sorairo_mobile_platformer__gpt-6-luna-medium/"><strong>そらいろアドベンチャー</strong><span>Codex · gpt-6-luna-medium</span><time datetime="2026-12-20">2026-12-20</time></a></li>
-    <li><a href="breakout-clone/20260405_opencode_claude-haiku-4.5/"><strong>Breakout Clone</strong><span>OpenCode · claude-haiku-4.5</span><time datetime="2026-04-05">2026-04-05</time></a></li>
-    <li><a href="bomberman-clone/20260228_opencode_big-pickle-free/"><strong>Bomberman Clone</strong><span>OpenCode · big-pickle-free</span><time datetime="2026-02-28">2026-02-28</time></a></li>
-    <li><a href="bomberman-clone/20260228_opencode_glm-5/"><strong>Bomberman Clone</strong><span>OpenCode · glm-5</span><time datetime="2026-02-28">2026-02-28</time></a></li>
-    <li><a href="bomberman-clone/20260228_opencode_kimi-k2-5/"><strong>Bomberman Clone</strong><span>OpenCode · kimi-k2-5</span><time datetime="2026-02-28">2026-02-28</time></a></li>
-    <li><a href="bomberman-clone/20260228_opencode_minimax-m2-5-free/"><strong>Bomberman Clone</strong><span>OpenCode · minimax-m2-5-free</span><time datetime="2026-02-28">2026-02-28</time></a></li>
-    <li><a href="breakout-clone/20260228_opencode_grok-4-1-fast/"><strong>Breakout Clone</strong><span>OpenCode · grok-4-1-fast</span><time datetime="2026-02-28">2026-02-28</time></a></li>
+    <li><a href="20261224_claude_code_rune_break_arena__claude-opus-5-6-max/">
+      <div><img src="thumbs/20261224_claude_code_rune_break_arena__claude-opus-5-6-max.webp" width="480" height="600" alt=""></div>
+      <strong>ルーンブレイク</strong>
+      <span>Claude Code</span><span class="model">claude-opus-5-6-max</span>
+      <time datetime="2026-12-24">2026-12-24</time>
+    </a></li>
+    <li><a href="bomberman-clone/20260228_opencode_grok-4-1-fast/">
+      <div><img src="thumbs/bomberman-clone--20260228_opencode_grok-4-1-fast.webp" width="480" height="600" alt=""></div>
+      <strong>Bomberman Clone</strong>
+      <span>OpenCode</span><span class="model">grok-4-1-fast</span>
+      <time datetime="2026-12-24">2026-12-24</time>
+    </a></li>
+    <li><a href="20261224_antigravity_sky_rune_arena__gemini-helium-xhigh/">
+      <div><img src="thumbs/20261224_antigravity_sky_rune_arena__gemini-helium-xhigh.webp" width="480" height="600" alt=""></div>
+      <strong>Sky Rune Arena</strong>
+      <span>Antigravity</span><span class="model">gemini-helium-xhigh</span>
+      <time datetime="2026-12-24">2026-12-24</time>
+    </a></li>
+    <li><a href="20261224_codex_sky_arena_knockout__gpt-6.3-astra-medium/">
+      <div><img src="thumbs/20261224_codex_sky_arena_knockout__gpt-6.3-astra-medium.webp" width="480" height="600" alt=""></div>
+      <strong>Sky Arena • Knockout</strong>
+      <span>Codex</span><span class="model">gpt-6.3-astra-medium</span>
+      <time datetime="2026-12-24">2026-12-24</time>
+    </a></li>
+    <li><a href="20261222_claude_code_bubble_shooter__claude-sonnet-5-6-low/">
+      <div><img src="thumbs/20261222_claude_code_bubble_shooter__claude-sonnet-5-6-low.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>ぷくぷくバブル</strong>
+      <span>Claude Code</span><span class="model">claude-sonnet-5-6-low</span>
+      <time datetime="2026-12-22">2026-12-22</time>
+    </a></li>
+    <li><a href="bomberman-clone/20261222_antigravity_gemini-helium-xhigh/">
+      <div><img src="thumbs/bomberman-clone--20261222_antigravity_gemini-helium-xhigh.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Bomberman Clone (Mobile)</strong>
+      <span>Antigravity</span><span class="model">gemini-helium-xhigh</span>
+      <time datetime="2026-12-22">2026-12-22</time>
+    </a></li>
+    <li><a href="20261221_agy_arc_strike_monster_slingshot__gemini-helium-xhigh/">
+      <div><img src="thumbs/20261221_agy_arc_strike_monster_slingshot__gemini-helium-xhigh.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>アークストライク | ARC STRIKE</strong>
+      <span>Antigravity</span><span class="model">gemini-helium-xhigh</span>
+      <time datetime="2026-12-21">2026-12-21</time>
+    </a></li>
+    <li><a href="20261220_antigravity_poko_run_mobile_platformer__gemini-4-neon-xhigh/">
+      <div><img src="thumbs/20261220_antigravity_poko_run_mobile_platformer__gemini-4-neon-xhigh.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>POKO RUN - そらのぼうけん</strong>
+      <span>Antigravity</span><span class="model">gemini-4-neon-xhigh</span>
+      <time datetime="2026-12-20">2026-12-20</time>
+    </a></li>
+    <li><a href="20261220_codex_candyland_rabbit_princess_ball_toss__gpt-6.3-astra-low/">
+      <div><img src="thumbs/20261220_codex_candyland_rabbit_princess_ball_toss__gpt-6.3-astra-low.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>うさぎひめの おかしのたまいれ</strong>
+      <span>Codex</span><span class="model">gpt-6.3-astra-low</span>
+      <time datetime="2026-12-20">2026-12-20</time>
+    </a></li>
+    <li><a href="20261220_codex_pandadash__gpt-6.3-astra-low/">
+      <div><img src="thumbs/20261220_codex_pandadash__gpt-6.3-astra-low.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>PANDA DASH | 風車の谷</strong>
+      <span>Codex</span><span class="model">gpt-6.3-astra-low</span>
+      <time datetime="2026-12-20">2026-12-20</time>
+    </a></li>
+    <li><a href="20261220_codex_sky_arena_knockout__gpt-6.3-astra-low/">
+      <div><img src="thumbs/20261220_codex_sky_arena_knockout__gpt-6.3-astra-low.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>天空ノックアウト</strong>
+      <span>Codex</span><span class="model">gpt-6.3-astra-low</span>
+      <time datetime="2026-12-20">2026-12-20</time>
+    </a></li>
+    <li><a href="20261220_codex_sorairo_mobile_platformer__gpt-6-luna-medium/">
+      <div><img src="thumbs/20261220_codex_sorairo_mobile_platformer__gpt-6-luna-medium.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>そらいろアドベンチャー</strong>
+      <span>Codex</span><span class="model">gpt-6-luna-medium</span>
+      <time datetime="2026-12-20">2026-12-20</time>
+    </a></li>
+    <li><a href="breakout-clone/20260405_opencode_claude-haiku-4.5/">
+      <div><img src="thumbs/breakout-clone--20260405_opencode_claude-haiku-4.5.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Breakout Clone</strong>
+      <span>OpenCode</span><span class="model">claude-haiku-4.5</span>
+      <time datetime="2026-04-05">2026-04-05</time>
+    </a></li>
+    <li><a href="bomberman-clone/20260228_opencode_big-pickle-free/">
+      <div><img src="thumbs/bomberman-clone--20260228_opencode_big-pickle-free.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Bomberman Clone</strong>
+      <span>OpenCode</span><span class="model">big-pickle-free</span>
+      <time datetime="2026-02-28">2026-02-28</time>
+    </a></li>
+    <li><a href="bomberman-clone/20260228_opencode_glm-5/">
+      <div><img src="thumbs/bomberman-clone--20260228_opencode_glm-5.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Bomberman Clone</strong>
+      <span>OpenCode</span><span class="model">glm-5</span>
+      <time datetime="2026-02-28">2026-02-28</time>
+    </a></li>
+    <li><a href="bomberman-clone/20260228_opencode_kimi-k2-5/">
+      <div><img src="thumbs/bomberman-clone--20260228_opencode_kimi-k2-5.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Bomberman Clone</strong>
+      <span>OpenCode</span><span class="model">kimi-k2-5</span>
+      <time datetime="2026-02-28">2026-02-28</time>
+    </a></li>
+    <li><a href="bomberman-clone/20260228_opencode_minimax-m2-5-free/">
+      <div><img src="thumbs/bomberman-clone--20260228_opencode_minimax-m2-5-free.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Bomberman Clone</strong>
+      <span>OpenCode</span><span class="model">minimax-m2-5-free</span>
+      <time datetime="2026-02-28">2026-02-28</time>
+    </a></li>
+    <li><a href="breakout-clone/20260228_opencode_grok-4-1-fast/">
+      <div><img src="thumbs/breakout-clone--20260228_opencode_grok-4-1-fast.webp" width="480" height="600" alt="" loading="lazy"></div>
+      <strong>Breakout Clone</strong>
+      <span>OpenCode</span><span class="model">grok-4-1-fast</span>
+      <time datetime="2026-02-28">2026-02-28</time>
+    </a></li>
   </ul>
 </main>
 <script>
@@ -56,7 +150,7 @@ for (const a of document.querySelectorAll('li a')) {
   if (Date.now() >= new Date(y, m - 1, +d + 3)) continue;
   const b = document.createElement('b');
   b.className = 'new'; b.textContent = 'NEW';
-  a.querySelector('strong').append(' ', b);
+  a.querySelector('div').append(b);
 }
 </script>
 </body>
