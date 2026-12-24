@@ -13,11 +13,12 @@ const dist = (a, b) => hypot(a.x - b.x, a.y - b.y);
 /* ═════════ 状態 ═════════ */
 
 const HUNT = 30, BRAWL = 60, END = HUNT + BRAWL;      // 柵の中の30秒 → 場外戦の60秒
-const READY = 2.2, FALL = 1, DROP = 1.6, SHIELD = 3;
+const READY = 2.2, FALL = .65, DROP = .9, SHIELD = 3;
 const TEAM = ['blue', 'red', 'yellow', 'purple'];     // 0番が自分
 const MAX_LV = 9, NEED = [0, 2, 3, 4, 5, 5, 6, 7, 8]; // NEED[lv] = 次のレベルに必要な経験値
 const REACH = [34, 40, 47];                           // 剣の長さ。レベル4と7で伸びる
 const DASH_V = 330, DASH_T = .22, WINDUP = .24;       // WINDUP: CPU が体当たりの前に構える時間
+const LV_GAP = 2;                                     // CPU は自分よりこれ以上先のレベルへは進まない
 const MOBS = { slime: { hp: 2, xp: 1 }, goblin: { hp: 4, xp: 2 } };
 
 // 時計回りの凸多角形。外向きの法線を辺ごとに持つ
@@ -65,7 +66,7 @@ const newKnight = (id) => {
     st: 'play', t: 9, walk: 0, moving: false,         // st: play | fall | drop
     lv: 1, xp: 0, ko: 0, falls: 0,
     cd: 0, swing: 0, wind: 0, dash: 0, dashCd: 0, hits: new Set(), trail: [],
-    stun: 0, shield: 0, flash: 0, by: -1, byT: 0,     // by: 最後に自分を攻撃した騎士
+    stun: 0, shield: 0, flash: 0, grow: 0, by: -1, byT: 0, // by: 最後に自分を攻撃した騎士
     ai: id ? { x: 0, y: 0, slash: false, dash: false, t: 0, keep: 0, foe: -1, nerve: [0, .6, .5, .7][id] } : null,
   };
 };
@@ -77,6 +78,9 @@ const newGame = (seed) => ({
 const rnd = (s) => (s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
 const tier = (k) => (k.lv >= 7 ? 2 : k.lv >= 4 ? 1 : 0);
+const sizeOf = (o) => (o.kind ? 1 : 1 + .07 * (o.lv - 1)); // 体の大きさ。レベル9で約1.6倍
+const reach = (k) => REACH[tier(k)] + (sizeOf(k) - 1) * 10;
+const guiding = (s) => !s.broken && s.t >= 0 && s.knights[0].lv < 3; // 育ち方の案内を出している間
 const ranking = (s) => [...s.knights].sort((a, b) => b.ko - a.ko || a.falls - b.falls || b.lv - a.lv || a.id - b.id);
 
 /* ═════════ 更新 ═════════ */
@@ -125,7 +129,7 @@ const face = (k, x, y) => { const l = hypot(x, y); if (l > .01) { k.dx = x / l; 
 
 function updateKnight(s, k, input, dt) {
   k.t += dt;
-  for (const c of ['cd', 'swing', 'dashCd', 'stun', 'flash']) k[c] = max(0, k[c] - dt);
+  for (const c of ['cd', 'swing', 'dashCd', 'stun', 'flash', 'grow']) k[c] = max(0, k[c] - dt);
 
   if (k.st === 'fall') {
     k.x += k.kx * dt; k.y += k.ky * dt; k.z -= (40 + 330 * k.t) * dt;
@@ -134,8 +138,8 @@ function updateKnight(s, k, input, dt) {
     return;
   }
   if (k.st === 'drop') {                              // パラシュートで降下中。スティックで着地点を少し動かせる
-    if (!k.ai) { k.x = clamp(k.x + input.x * 50 * dt, -46, 46); k.y = clamp(k.y + input.y * 50 * dt, -38, 46); }
-    k.z = 215 * max(0, 1 - max(0, k.t - .25) / (DROP - .25)) ** 1.35;
+    if (!k.ai) { k.x = clamp(k.x + input.x * 70 * dt, -70, 70); k.y = clamp(k.y + input.y * 70 * dt, -72, 74); }
+    k.z = 215 * max(0, 1 - max(0, k.t - .12) / (DROP - .12)) ** 1.35;
     if (k.t >= DROP) land(s, k);
     return;
   }
@@ -146,7 +150,7 @@ function updateKnight(s, k, input, dt) {
     if (k.wind <= 0 && k.stun <= 0) startDash(s, k);
   }
   const free = k.stun <= 0 && k.dash <= 0 && k.wind <= 0, push = min(1, hypot(input.x, input.y));
-  if (free && push > .05) face(k, input.x, input.y);
+  if (free && push > .05 && (k.ai || k.swing <= 0)) face(k, input.x, input.y);
   if (free && input.dash && k.dashCd <= 0) {
     if (!(s.broken && aim(s, k, 100, push > .05 ? k.ai ? .82 : .6 : -1, true))) aim(s, k, 80, push > .05 ? .82 : -1);
     if (k.ai) k.wind = WINDUP; else startDash(s, k);  // 見て避けられるよう、CPU だけ構えを見せる
@@ -201,14 +205,26 @@ function aim(s, k, range, cone, knightsOnly) {
   return best;
 }
 
+// 届く範囲を優先しつつ、最寄りの敵へ向く。ほぼ同じ近さなら前にいる方を選ぶ
+function aimNearest(s, k, R) {
+  let best = null, bd = 1e9;
+  for (const o of foes(s, k)) {
+    const x = o.x - k.x, y = o.y - k.y, d = hypot(x, y / .86) - o.r;
+    if (d > R + 12) continue;
+    const e = d - (x * k.dx + y * k.dy) / (hypot(x, y) || 1) * 4 + (o.shield > 0 ? 60 : 0);
+    if (e < bd) { bd = e; best = o; }
+  }
+  if (best) face(k, best.x - k.x, best.y - k.y);
+}
+
 function slash(s, k, push) {
-  const R = REACH[tier(k)];
-  aim(s, k, R + 16, push > .05 ? .2 : -1);
+  const R = reach(k);
+  if (k.ai) aim(s, k, R + 16, push > .05 ? .2 : -1); else aimNearest(s, k, R); // 自分は、進む向きに関係なく最寄りの敵へ振り向いて斬る
   k.cd = k.ai ? .38 : .36; k.swing = .2;
   let hit = false;
   for (const o of foes(s, k)) {
     const x = o.x - k.x, y = o.y - k.y, d = hypot(x, y / .86);
-    if (d > R + o.r || (d > 12 && (x * k.dx + y * k.dy) / hypot(x, y) < .1)) continue;
+    if (d > R + o.r || (d > 12 && (x * k.dx + y * k.dy) / hypot(x, y) < (k.ai ? .1 : -.15))) continue;
     strike(s, k, o, 1 + tier(k), 150, .2, x / (d || 1) + k.dx, y / (d || 1) + k.dy);
     hit = true;
   }
@@ -224,7 +240,7 @@ function startDash(s, k) {
 
 function dashHits(s, k) {
   for (const o of foes(s, k)) {
-    if (k.hits.has(o) || dist(k, o) > 15 + o.r) continue;
+    if (k.hits.has(o) || dist(k, o) > 15 * sizeOf(k) + o.r) continue;
     k.hits.add(o);
     const x = o.x - k.x, y = o.y - k.y, d = hypot(x, y) || 1, guarded = o.shield > 0;
     strike(s, k, o, 3, 340, .5, k.dx * 1.6 + x / d, k.dy * 1.6 + y / d);
@@ -249,7 +265,7 @@ function strike(s, k, o, dmg, v, stun, x, y) {
     s.ev.push(['guard', k.id]);
     return;
   }
-  s.fx.push({ k: 'spark', x: o.x - x * 5, y: o.y - y * 5 - 15, t: 0, dur: heavy ? .34 : .24, big: heavy });
+  s.fx.push({ k: 'spark', x: o.x - x * 5, y: o.y - y * 5 - 15 * sizeOf(o), t: 0, dur: heavy ? .34 : .24, big: heavy });
   o.flash = .11; o.by = k.id; o.byT = s.t + 5;
   if (o.kind) {
     o.hp -= dmg; o.stun = .25; if (o.st !== 'jump') o.t = 0;
@@ -263,16 +279,20 @@ function strike(s, k, o, dmg, v, stun, x, y) {
   if (!o.ai) s.ev.push(['ouch', o.id]);
 }
 
-function gain(s, k, n) {
+// 経験値。先頭から2レベル以上離された騎士は2倍もらえ、CPU は自分より LV_GAP を超えて先へは行かない
+function gain(s, k, n, x, y) {
   if (k.lv >= MAX_LV) return;
+  if (max(...s.knights.map((o) => o.lv)) - k.lv >= 2) n *= 2;
+  if (!k.ai) s.fx.push({ k: 'gain', n: min(6, n), x, y, t: 0, dur: 1.1 });
+  const cap = k.ai ? min(MAX_LV, s.knights[0].lv + LV_GAP) : MAX_LV;
   k.xp += n;
-  while (k.lv < MAX_LV && k.xp >= NEED[k.lv]) {
-    k.xp -= NEED[k.lv]; k.lv++;
+  while (k.lv < cap && k.xp >= NEED[k.lv]) {
+    k.xp -= NEED[k.lv]; k.lv++; k.grow = .6; k.r = 9 * (1 + (sizeOf(k) - 1) * .5);
     s.fx.push({ k: 'beam', id: k.id, t: 0, dur: .7 });
-    if (!k.ai) s.fx.push({ k: 'word', img: 'w-levelup-s', id: k.id, x: 0, y: -52, t: 0, dur: 1 });
+    if (!k.ai) s.fx.push({ k: 'word', img: 'w-levelup-s', id: k.id, x: 0, y: -66, t: 0, dur: 1 });
     s.ev.push(['level', k.id]);
   }
-  if (k.lv >= MAX_LV) k.xp = 0;
+  if (k.lv >= MAX_LV) k.xp = 0; else k.xp = min(k.xp, NEED[k.lv] - 1);
 }
 
 function fall(s, k, e) {
@@ -283,18 +303,19 @@ function fall(s, k, e) {
   const by = k.byT > s.t && k.by !== k.id ? s.knights[k.by] : null;
   if (by && !s.over) {
     by.ko++;
-    s.fx.push({ k: 'word', img: 'w-ko-s', id: by.id, x: 0, y: -56, t: 0, dur: 1.1 });
+    s.fx.push({ k: 'word', img: 'w-ko-s', id: by.id, x: 0, y: -70, t: 0, dur: 1.1 });
     s.ev.push(['ko', by.id, k.id]);
     s.shake = max(s.shake, by.ai && k.ai ? 1.5 : 4);
-    gain(s, by, 3);
+    gain(s, by, 3, by.x, by.y + 26);
   }
   s.ev.push(['fall', k.id]);
 }
 
 function respawn(s, k) {
   s.fx.push({ k: 'star', x: k.x, y: k.y - k.z, t: 0, dur: .4 });
-  const used = (p) => s.knights.some((o) => o !== k && o.st === 'drop' && hypot(o.x - p[0], o.y - p[1]) < 24);
-  const [x, y] = [[0, 8], [-34, 8], [34, 8], [0, -26]].find((p) => !used(p)) || [0, 8];
+  // 乱戦の真ん中を避け、ほかの騎士からいちばん離れた所へ降ろす
+  const room = ([x, y]) => min(90, ...s.knights.filter((o) => o !== k && o.st !== 'fall').map((o) => hypot(o.x - x, o.y - y)));
+  const [x, y] = [[0, 4], [-50, 4], [50, 4], [0, -56], [0, 60], [-46, -50], [46, -50], [-46, 56], [46, 56]].reduce((a, b) => (room(b) > room(a) ? b : a));
   Object.assign(k, { st: 'drop', t: 0, x, y, warp: { x, y }, z: 215, kx: 0, ky: 0, dx: 1, dy: 0, shield: SHIELD, by: -1, cd: 0, dashCd: 0 });
   s.ev.push(['warp', k.id]);
 }
@@ -311,7 +332,7 @@ function land(s, k) {
 
 function separate(list, gap) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = list[i], b = list[j], d = dist(a, b) || .1, e = (gap - d) / 2;
+    const a = list[i], b = list[j], d = dist(a, b) || .1, e = (gap * (sizeOf(a) + sizeOf(b)) / 2 - d) / 2;
     if (e <= 0) continue;
     const x = (b.x - a.x) / d * e, y = (b.y - a.y) / d * e;
     a.x -= x; a.y -= y; b.x += x; b.y += y;
@@ -326,7 +347,7 @@ function think(s, k, dt) {
   if (k.st !== 'play' || a.t > 0) return a;
   const pace = clamp(1.05 + (s.knights[0].ko - k.ko) * .3, .12, 1.8); // 自分との点差で、CPUの積極さが変わる
   a.t = (.1 + rnd(s) * .12) / pace; a.slash = false;
-  const R = REACH[tier(k)], mean = s.knights.reduce((n, o) => n + o.ko, 0) / 4;
+  const R = reach(k), mean = s.knights.reduce((n, o) => n + o.ko, 0) / 4;
   let goal = null, gap = 5;
 
   // 獲物: 近い魔物。ほかの騎士のほうが近いなら後回し
@@ -380,7 +401,7 @@ function spawnMobs(s, dt) {
     const p = { x: (rnd(s) - .5) * 190, y: (rnd(s) - .5) * 210 };
     if (FLOOR.edge(p).d > -16 || s.knights.some((k) => dist(k, p) < 42) || s.mobs.some((m) => dist(m, p) < 24)) continue;
     const kind = rnd(s) < (s.t < 6 ? .25 : .45) ? 'goblin' : 'slime';
-    s.mobs.push({ kind, ...p, z: 0, r: 9, dx: 1, dy: 0, kx: 0, ky: 0, hp: MOBS[kind].hp, st: 'spawn', t: 0, wait: .3 + rnd(s) * .6, stun: 0, flash: 0, by: -1, byT: 0, gone: false });
+    s.mobs.push({ kind, ...p, z: 0, r: 9, dx: 1, dy: 0, kx: 0, ky: 0, hp: MOBS[kind].hp, st: 'spawn', t: 0, birth: guiding(s) ? .9 : .6, wait: .3 + rnd(s) * .6, stun: 0, flash: 0, by: -1, byT: 0, gone: false });
     return;
   }
 }
@@ -391,12 +412,12 @@ function reward(s, m) {
   if (!k) return;
   s.ev.push(['kill', k.id]);
   for (let i = 0; i < MOBS[m.kind].xp + 1; i++) s.fx.push({ k: 'orb', id: k.id, x: m.x + (rnd(s) - .5) * 26, y: m.y - 8 + (rnd(s) - .5) * 20, t: -i * .05, dur: .34 });
-  gain(s, k, MOBS[m.kind].xp);
+  gain(s, k, MOBS[m.kind].xp, m.x, m.y - 26);
 }
 
 function updateMob(s, m, dt) {
   m.t += dt; m.stun = max(0, m.stun - dt); m.flash = max(0, m.flash - dt);
-  if (m.st === 'spawn') { if (m.t > .6) { m.st = 'idle'; m.t = 0; } return; }
+  if (m.st === 'spawn') { if (m.t > m.birth) { m.st = 'idle'; m.t = 0; } return; }
   if (m.st === 'die') { if (m.t > .22) m.gone = true; return; }
   if (m.st === 'fall') { m.x += m.kx * dt; m.y += m.ky * dt; m.z -= (40 + 330 * m.t) * dt; if (m.t > .9) m.gone = true; return; }
 
@@ -461,18 +482,19 @@ function updateFx(s, dt) {
 const $ = (q) => document.querySelector(q);
 const canvas = $('#game'), ctx = canvas.getContext('2d', { alpha: false });
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const view = { W: 0, H: 0, cx: 0, cy: 0, px: 1, followX: 0, followY: 0 };
+const view = { W: 0, H: 0, cx: 0, cy: 0, top: 0, px: 1, hud: 1, followX: 0, followY: 0 };
 const cam = { x: 0, y: 0, lean: 0 };
 let sky = null, fences = null, clock = 0, leader = null;
 const banners = [];                                   // 画面中央に出す大きな文字(画像)
 
 const IMG = {}, SHEETS = ['arena', 'sky', 'mobs', 'posts', 'shards', 'chutes', 'circle', 'bubble', 'fence', 'slash', 'fx', 'fx-big',
-  ...TEAM.map((c) => 'knight-' + c), ...['w-ready', 'w-go', 'w-brk', 'w-timeup', 'w-ko-s', 'w-levelup-s', 'cap-hunt', 'cap-launch', 'cap-revive', 'digits-xl', 'crown'].map((n) => 'hud/' + n)];
+  ...TEAM.map((c) => 'knight-' + c), ...['w-ready', 'w-go', 'w-brk', 'w-timeup', 'w-ko-s', 'w-levelup-s', 'cap-hunt', 'cap-launch', 'cap-revive', 'digits-xl', 'crown', 't-gain', 't-you', 't-safe', 't-exp'].map((n) => 'hud/' + n)];
 const loadImages = () => Promise.all(SHEETS.map((n) => new Promise((ok, ng) => {
   const i = new Image(); i.onload = ok; i.onerror = () => ng(new Error('画像を読み込めません: ' + n)); i.src = `assets/${n}.png`; IMG[n.split('/').pop()] = i;
 }))).then(() => {
   for (const n of [...TEAM.map((c) => 'knight-' + c), 'mobs']) IMG[n + ':white'] = bleach(IMG[n]);
   for (const c of TEAM) IMG[`knight-${c}:ghost`] = tint(IMG['knight-' + c], { blue: '#6fd6ff', red: '#ff9a8c', yellow: '#ffe37a', purple: '#d6a4ff' }[c]);
+  IMG['knight-blue:edge'] = tint(IMG['knight-blue'], '#5cf0ff'); IMG['knight-blue:hurt'] = tint(IMG['knight-blue'], '#ff3b3b');
   fences = [0, 1, 2, 3].map((v) => [fenceLayer(v, false), fenceLayer(v, true)]);
 });
 
@@ -569,6 +591,23 @@ function sprite(img, col, row, w, h, ax, ay, x, y, flip) {
   } else ctx.drawImage(img, col * w, row * h, w, h, round(x) - ax, round(y) - ay, w, h);
 }
 
+// 騎士はレベルに応じて大きく描く。拡大した絵は使う時に作って覚えておき、古いレベルの分は捨てる
+const grown = new Map();
+function big(name, w, h, lv) {
+  const key = name + '/' + lv;
+  if (grown.has(key)) return grown.get(key);
+  const src = IMG[name], z = sizeOf({ lv }), W = round(w * z), H = round(h * z), cols = floor(src.width / w), rows = floor(src.height / h);
+  const c = layer(cols * W, rows * H), g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) g.drawImage(src, x * w, y * h, w, h, x * W, y * H, W, H);
+  grown.delete(name + '/' + (lv - 2)); grown.set(key, c);
+  return c;
+}
+function grownSprite(name, lv, col, row, w, h, ax, ay, x, y, flip) {
+  const z = sizeOf({ lv });
+  sprite(lv > 1 ? big(name, w, h, lv) : IMG[name], col, row, round(w * z), round(h * z), round(ax * z), round(ay * z), x, y, flip);
+}
+
 function knightPose(s, k) {                           // [列, 行, 左右反転]
   const side = abs(k.dx) > abs(k.dy) * .85, row = side ? 1 : k.dy > 0 ? 0 : 2, left = k.dx < 0;
   if (k.st === 'drop') return [2, 3, false];
@@ -583,26 +622,69 @@ function knightPose(s, k) {                           // [列, 行, 左右反転
 
 function drawKnight(s, k) {
   const name = 'knight-' + TEAM[k.id], x = k.x + (k.wind > 0 ? floor(clock * 30) % 2 * 2 - 1 : 0), y = k.y - k.z, [col, row, flip] = knightPose(s, k);
-  if (k.st === 'drop') sprite(IMG.chutes, 0, k.id, 64, 66, 32, 62, x + sin(k.t * 4) * 2, y - 34);
-  k.trail.forEach((p, i) => { if (i % 2 === 0) { ctx.globalAlpha = .22 + i * .1; sprite(IMG[name + ':ghost'], col, row, 80, 52, 40, 47, p.x, p.y, flip); } });
+  const lv = k.grow > 0 && !calm.matches && floor(k.grow * 12) % 2 ? k.lv - 1 : k.lv, z = sizeOf({ lv }); // 育った瞬間は前の大きさと交互に見せる
+  const body = (v, px, py) => grownSprite(name + v, lv, col, row, 80, 52, 40, 47, px, py, flip);
+  if (k.st === 'drop') sprite(IMG.chutes, 0, k.id, 64, 66, 32, 62, x + sin(k.t * 4) * 2, y - 34 * z);
+  k.trail.forEach((p, i) => { if (i % 2 === 0) { ctx.globalAlpha = .22 + i * .1; body(':ghost', p.x, p.y); } });
   ctx.globalAlpha = 1;
-  sprite(IMG[k.flash > 0 || (k.wind > 0 && floor(clock * 14) % 2) ? name + ':white' : name], col, row, 80, 52, 40, 47, x, y, flip);
+  if (!k.ai) {                                        // 自分だけ太い輪郭。被弾中は体を白くせず、輪郭を赤くする
+    for (const [i, j] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) body(k.flash > 0 ? ':hurt' : ':edge', x + i, y + j);
+  }
+  body((k.ai && k.flash > 0) || (k.wind > 0 && floor(clock * 14) % 2) ? ':white' : '', x, y);
   if (k.swing > 0) {
     const q = clamp(round(atan2(k.dy, abs(k.dx)) / (PI / 4)), -2, 2) + 2, u = 1 - k.swing / .2;
-    sprite(IMG.slash, q * 4 + (u < .2 ? 0 : u < .55 ? 1 : u < .8 ? 2 : 3), tier(k), 104, 104, 52, 52, x, y - 14, k.dx < 0);
+    sprite(IMG.slash, q * 4 + (u < .2 ? 0 : u < .55 ? 1 : u < .8 ? 2 : 3), tier(k), 104, 104, 52, 52, x, y - 14 * z, k.dx < 0);
   }
-  if (k.st === 'drop' || (k.shield > 0 && (k.shield > .9 || floor(k.shield * 12) % 2))) sprite(IMG.bubble, floor(clock * 7) % 4, 0, 56, 58, 28, 48, x, y);
-  if (k === leader && k.st === 'play') ctx.drawImage(IMG.crown, round(x) - 5, round(y) - 55);
-  if (!k.ai && !s.over) {                             // 自分の目印
-    const ay = round(y) - 54 - (k.st === 'drop' ? 58 : k.shield > 0 ? 6 : k === leader ? 9 : 0) + (floor(clock * 4) % 2);
-    for (let i = 0; i < 6; i++) { ctx.fillStyle = '#0c0e3a'; ctx.fillRect(round(x) - 6 + i, ay + i, 13 - i * 2, 2); }
-    for (let i = 0; i < 4; i++) { ctx.fillStyle = i ? '#4ad8ff' : '#fff'; ctx.fillRect(round(x) - 4 + i, ay + 1 + i, 9 - i * 2, 1); }
+  if (k.st === 'drop' || (k.shield > 0 && (k.shield > .9 || floor(k.shield * 12) % 2))) grownSprite('bubble', lv, floor(clock * 7) % 4, 0, 56, 58, 28, 48, x, y);
+  if (k === leader && k.st === 'play') ctx.drawImage(IMG.crown, round(x) - 5, round(y - 47 * z) - 8);
+}
+
+// 自分の目印。何よりも手前に、画面からはみ出さない位置へ出す。無敵の間は名前の代わりに残り時間を見せる
+function drawMarker(s, k) {
+  if (s.over) return;
+  const ox = view.cx - cam.x - cam.lean, oy = view.cy - cam.y, safe = k.st === 'drop' || (k.st === 'play' && k.shield > 0);
+  const lift = k.st === 'fall' ? 34 : 47 * sizeOf(k) + (safe ? 6 : k === leader ? 10 : 2);
+  const x = round(clamp(k.x, 28 - ox, view.W - 28 - ox)), y = round(clamp(k.y - k.z - lift, view.top + 28 - oy, view.H - 8 - oy)) + (floor(clock * 4) % 2);
+  for (let i = 0; i < 7; i++) { ctx.fillStyle = '#0c0e3a'; ctx.fillRect(x - 8 + i, y - 9 + i, 17 - i * 2, 3); }
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = i ? (safe ? '#ffd23e' : '#4ad8ff') : '#fff'; ctx.fillRect(x - 6 + i, y - 8 + i, 13 - i * 2, 1); }
+  const tag = IMG[safe ? 't-safe' : 't-you'];
+  ctx.drawImage(tag, x - (tag.width >> 1), y - 10 - tag.height - (safe ? 5 : 0));
+  if (safe) {
+    ctx.fillStyle = '#0c0e3a'; ctx.fillRect(x - 17, y - 15, 34, 5);
+    ctx.fillStyle = '#ffd23e'; ctx.fillRect(x - 16, y - 14, round(32 * min(1, k.shield / SHIELD)), 3);
+  }
+}
+
+// 序盤の案内: 魔物が出る所に光の柱と矢印、最寄りの魔物にもらえる経験値、自分の足元にその方角
+function drawGuide(s, me) {
+  if (!guiding(s) || me.st !== 'play') return;
+  let best = null, bd = 1e9;
+  for (const m of s.mobs) {
+    if (m.st === 'die' || m.st === 'fall') continue;
+    const d = dist(me, m);
+    if (d < bd) { bd = d; best = m; }
+    if (m.st !== 'spawn') continue;
+    const w = 9, x = round(m.x), y = round(m.y);
+    for (let i = 0; i < 5; i++) { ctx.globalAlpha = .34 - i * .06; ctx.fillStyle = '#d9a0ff'; ctx.fillRect(x - w, y - 12 - i * 12, w * 2, 12); }
+    ctx.globalAlpha = 1;
+  }
+  if (!best) return;
+  const x = round(best.x), y = round(best.y - best.z) - (best.kind === 'slime' ? 26 : 38) - (floor(clock * 4) % 2) * 2, i = IMG['t-gain'];
+  ctx.fillStyle = '#0c0e3a'; for (let j = 0; j < 6; j++) ctx.fillRect(x - 6 + j, y + j, 13 - j * 2, 3);
+  ctx.fillStyle = '#ffd23e'; for (let j = 0; j < 5; j++) ctx.fillRect(x - 4 + j, y + 1 + j, 9 - j * 2, 1);
+  ctx.drawImage(i, 0, (MOBS[best.kind].xp - 1) * 15, 50, 15, x - 25, y - 16, 50, 15);
+  if (bd > 58) {
+    const a = atan2(best.y - me.y, best.x - me.x);
+    for (let j = 0; j < 3; j++) {
+      const q = 22 + j * 7 + floor(clock * 6) % 3, px = round(me.x + cos(a) * q), py = round(me.y + sin(a) * q * .8);
+      ctx.fillStyle = '#0c0e3a'; ctx.fillRect(px - 3, py - 3, 6, 6); ctx.fillStyle = '#ffd23e'; ctx.fillRect(px - 2, py - 2, 4, 4);
+    }
   }
 }
 
 function drawMob(m) {
   if (m.st === 'spawn') {
-    const u = m.t / .6; ring(m.x, m.y, 5 + u * 9, 2 + u * 5, '#b06cff', 1); ring(m.x, m.y, 3 + u * 6, 1 + u * 3, '#f2d8ff', 1);
+    const u = m.t / m.birth; ring(m.x, m.y, 5 + u * 9, 2 + u * 5, '#b06cff', 1); ring(m.x, m.y, 3 + u * 6, 1 + u * 3, '#f2d8ff', 1);
     if (u < .45 || floor(m.t * 24) % 2) return;
   }
   let col, row = 0, flip = false;
@@ -619,7 +701,7 @@ function drawMob(m) {
 }
 
 function drawFaller(o) {                              // 小さくなりながら回って落ちる
-  const size = [1, .86, .72, .58, .44, .32][min(5, floor(o.t * 6.2))], turn = floor(o.t * 11) % 4;
+  const size = [1, .86, .72, .58, .44, .32][min(5, floor(o.t / (o.kind ? .9 : FALL) * 6))] * sizeOf(o), turn = floor(o.t * 11) % 4;
   ctx.save(); ctx.translate(round(o.x), round(o.y - o.z - 16)); ctx.rotate(turn * PI / 2); ctx.scale(size, size);
   if (o.kind) ctx.drawImage(IMG.mobs, 5 * 56, (o.kind === 'slime' ? 0 : 1) * 52, 56, 52, -28, -32, 56, 52);
   else ctx.drawImage(IMG['knight-' + TEAM[o.id]], 80, 156, 80, 52, -40, -29, 80, 52);
@@ -648,7 +730,8 @@ function drawFx(s, f) {
       ring(k.x, k.y, 8 + u * 16, 5 + u * 10, '#ffe88a', 2); break;
     }
     case 'chute': sprite(IMG.chutes, 1, f.id, 64, 66, 32, 62, f.x + u * 26, f.y - 30 - u * u * 120, false); break;
-    case 'word': { const i = IMG[f.img], up = min(8, floor(u * 24)); if (u < .8 || floor(f.t * 20) % 2) ctx.drawImage(i, round(k.x) - (i.width >> 1), round(k.y - k.z + f.y) - up - i.height); break; }
+    case 'gain': if (u < .8 || floor(f.t * 20) % 2) ctx.drawImage(IMG['t-gain'], 0, (f.n - 1) * 15, 50, 15, round(f.x) - 25, round(f.y - min(14, f.t * 50)) - 15, 50, 15); break;
+    case 'word': { const i = IMG[f.img], up = min(8, floor(u * 24)); if (u < .8 || floor(f.t * 20) % 2) ctx.drawImage(i, round(k.x) - (i.width >> 1), round(k.y - k.z + f.y * sizeOf(k)) - up - i.height); break; }
   }
 }
 
@@ -678,13 +761,15 @@ function draw(s, dt) {
   for (const f of s.fx) if (f.k === 'warp') drawWarp(f, 1 - f.t / f.dur);
   if (!s.broken) ctx.drawImage(fences[fenceState(s)][0], -FX, -FY);
 
-  const actors = [...s.knights, ...s.mobs].filter((o) => o.st !== 'fall').sort((a, b) => a.y - b.y);
-  for (const o of actors) ellipse(o.x, o.y, max(5, 10 - o.z * .025), max(2, 4 - o.z * .01), '#2a1c4a', o.st === 'spawn' || o.st === 'die' ? .12 : .3);
-  if (me.st === 'play' && !s.over) ring(me.x, me.y, 13, 6, '#4ad8ff', 1);
+  const actors = [...s.knights, ...s.mobs].filter((o) => o.st !== 'fall').sort((a, b) => (a === me) - (b === me) || a.y - b.y); // 自分は常に手前
+  for (const o of actors) ellipse(o.x, o.y, max(5, 10 - o.z * .025) * sizeOf(o), round(max(2, 4 - o.z * .01) * sizeOf(o)), '#2a1c4a', o.st === 'spawn' || o.st === 'die' ? .12 : .3);
+  if (me.st === 'play' && !s.over) { const z = sizeOf(me); ring(me.x, me.y, 14 * z, 7 * z, '#0c3cb8', 2); ring(me.x, me.y, 13 * z, 6 * z, '#4ad8ff', 2); }
   for (const o of actors) o.kind ? drawMob(o) : drawKnight(s, o);
   if (!s.broken) ctx.drawImage(fences[fenceState(s)][1], -FX, -FY);
   for (const o of falling) if (!o.back) drawFaller(o);
+  drawGuide(s, me);
   for (const f of s.fx) drawFx(s, f);
+  drawMarker(s, me);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawBanners(s, dt);
@@ -721,7 +806,7 @@ function drawBanners(s, dt) {
 const keys = new Set(), held = new Map();             // held: pointerId → 押しているボタン
 let stick = null;
 const tap = { slash: 0, dash: 0 };                    // 押した直後を少しだけ覚えておく(先行入力)
-const STICK_R = 24;                                   // つまみが動く半径(ドット)
+const STICK_R = 32;                                   // つまみが動く半径(ドット)。土台の半径51 − つまみの半径19
 
 function readInput(dt) {
   tap.slash = max(0, tap.slash - dt); tap.dash = max(0, tap.dash - dt);
@@ -739,11 +824,11 @@ function releaseAll() {                               // 指が離れた・画�
   for (const b of [$('#slash'), $('#dash')]) b.classList.remove('on');
 }
 function moveStick(e) {
-  const R = STICK_R * view.px;
+  const R = STICK_R * view.hud;
   let x = e.clientX - stick.x0, y = e.clientY - stick.y0;
   const d = hypot(x, y);
-  if (d > R * 1.7) { stick.x0 += x * (1 - R * 1.7 / d); stick.y0 += y * (1 - R * 1.7 / d); } // 遠くへ引いたら台座がついてくる
-  const l = min(1, d / R), m = l < .16 ? 0 : min(1, .3 + l * .8);
+  if (d > R * 1.35) { stick.x0 += x * (1 - R * 1.35 / d); stick.y0 += y * (1 - R * 1.35 / d); } // 遠くへ引いたら台座がついてくる
+  const l = min(1, d / R), m = l < .1 ? 0 : .08 + .92 * ((l - .1) / .9) ** 1.4; // 少し倒せばゆっくり、端で全速
   if (d > 0) { x /= d; y /= d; }
   stick.x = x * m; stick.y = y * m;
   $('#stick').style.transform = `translate(${stick.x0}px,${stick.y0}px)`;
@@ -910,7 +995,7 @@ function updateHud(s) {
   const me = s.knights[0], left = clamp((s.broken ? END : HUNT) - max(0, s.t), 0, 60);
   digits($('#sec'), String(ceil(left)).padStart(2, '0'), left <= 10 ? 2 : s.broken ? 0 : 1);
   digits($('#lv'), me.lv);
-  if (changed('phase', s.broken)) { $('#phase').src = `assets/hud/ic-${s.broken ? 'break' : 'fence'}.png`; $('#phase').alt = s.broken ? '試合終了まで' : 'ルーンの柵が砕けるまで'; }
+  if (changed('phase', s.broken)) { $('#phase').src = `assets/hud/ic-${s.broken ? 'break' : 'fence'}.png`; $('#phase').alt = ''; $('#until').src = `assets/hud/t-${s.broken ? 'end' : 'fence'}.png`; $('#until').alt = s.broken ? '試合終了まで' : '柵が砕けるまで'; }
   if (changed('xp', me.lv * 10 + me.xp)) $('#xp').style.setProperty('--fill', me.lv >= MAX_LV ? 1 : me.xp / NEED[me.lv]);
   const wait = ceil(me.dashCd / 1.5 * 20) * 5;
   if (changed('wait', wait)) $('#dash').style.setProperty('--wait', wait + '%');
@@ -933,12 +1018,12 @@ function react(s) {                                   // 出来事 → 音・大
   for (const [name, id, other] of s.ev) {
     const mine = id === 0 || other === 0;
     switch (name) {
-      case 'go': sfx('go'); music('hunt'); banners.push({ img: 'w-go', t: 0, dur: .8 }, { img: 'cap-hunt', t: -.8, dur: 2.4, small: true }); break;
+      case 'go': sfx('go'); music('hunt'); banners.push({ img: 'w-go', t: 0, dur: .8 }, { img: 'cap-hunt', t: -.8, dur: 2.4, small: true }, { img: 't-exp', t: -.8, dur: 2.4, small: true, dy: 24 }); break;
       case 'tick': sfx('tick', id); break;
       case 'break': sfx('break'); music('brawl'); banners.push({ img: 'w-brk', t: 0, dur: 1.7 }, { img: 'cap-launch', t: -.5, dur: 2.6, small: true, dy: 44 }); break;
       case 'timeup': music(null); sfx('timeup'); banners.push({ img: 'w-timeup', t: 0, dur: 2 }); break;
       case 'ko': sfx('ko', 0, !mine); chips[id].classList.remove('pop'); void chips[id].offsetWidth; chips[id].classList.add('pop'); break;
-      case 'warp': if (id === 0) { sfx('warp'); banners.push({ img: 'cap-revive', t: -.2, dur: 1.9, small: true, dy: 130 }); } break;
+      case 'warp': if (id === 0) { sfx('warp'); banners.push({ img: 'cap-revive', t: -.2, dur: 1.9, small: true, dy: 150 }); } break;
       case 'level': case 'kill': case 'slash': case 'dash': case 'guard': case 'bump': case 'ouch': case 'land': if (mine) sfx(name); break;
       default: sfx(name, 0, !mine);
     }
@@ -948,7 +1033,7 @@ function react(s) {                                   // 出来事 → 音・大
 
 /* ── 画面の切り替え ── */
 function start() {
-  releaseAll(); banners.length = 0; music(null);
+  releaseAll(); banners.length = 0; grown.clear(); music(null);
   game = newGame((Math.random() * 2 ** 32) >>> 0);
   cam.x = cam.y = cam.lean = 0;
   banners.push({ img: 'w-ready', t: -.25, dur: READY - .3 });
@@ -971,7 +1056,7 @@ function finish() {
   releaseAll(); banners.length = 0;
   const order = ranking(game), place = order.indexOf(game.knights[0]) + 1;
   $('#rank').src = `assets/hud/rank${place}.png`; $('#rank').alt = ['優勝！', '2位', '3位', '4位'][place - 1];
-  $('#board').replaceChildren(...order.map((k, i) => box('row' + (k.id ? '' : ' me'),
+  $('#board').replaceChildren(box('head', pic('t-ko', '', 'KO数'), pic('t-fall', '', '落下数')), ...order.map((k, i) => box('row' + (k.id ? '' : ' me'),
     number(i + 1, 'num', i ? 1 : 0), pic('face-' + TEAM[k.id], '', ['自分', '赤の騎士', '黄の騎士', '紫の騎士'][k.id]),
     box('lvs', pic('lv', '', 'レベル'), number(k.lv, 'num s')),
     box('kos', pic('ic-ko', '', 'KO数'), number(k.ko)),
@@ -987,21 +1072,24 @@ function confetti(s, dt) {
 function fit() {
   const dpr = devicePixelRatio || 1, w = innerWidth, h = innerHeight, wide = w > h * 1.1;
   // 1ドットが端末の整数ピクセルになる倍率を選ぶ。端数で拡大するとドットの太さが揃わない
-  const scale = max(1, floor(wide ? min(w * dpr / 480, h * dpr / 330) : min(w * dpr / 250, h * dpr / 400) + .001));
-  const px = scale / dpr, W = ceil(w / px), H = ceil(h / px);
-  document.documentElement.style.setProperty('--px', px + 'px');
+  // HUD と闘技場は別々の倍率。縦画面では、床の横幅が画面いっぱいになるまで闘技場を大きくする
+  const hud = max(1, floor((wide ? min(w * dpr / 480, h * dpr / 330) : min(w * dpr / 250, h * dpr / 400)) + .001));
+  const scale = wide ? hud : max(hud, floor(min(w * dpr / 230, h * dpr / 400) + .001));
+  const px = scale / dpr, W = ceil(w / px), H = ceil(h / px), rate = hud / scale;
+  document.documentElement.style.setProperty('--px', hud / dpr + 'px');
   document.body.classList.toggle('wide', wide);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; sky = makeSky(W, H); }
   canvas.style.width = W * px + 'px'; canvas.style.height = H * px + 'px';
   ctx.imageSmoothingEnabled = false;
-  Object.assign(view, { W, H, px });
+  Object.assign(view, { W, H, px, hud: hud / dpr });
 
   // 闘技場は、上の HUD と下のボタンの間に収める
   const css = getComputedStyle(document.documentElement), inset = (n) => (parseFloat(css.getPropertyValue(n)) || 0) / px;
-  const top = wide ? 0 : inset('--top') + 74, bottom = H - inset('--bottom') - 66;
+  const top = wide ? 0 : inset('--top') + 88 * rate, bottom = H - inset('--bottom') - 66 * rate;
+  view.top = top;
   view.cx = W >> 1;
   view.cy = round(wide ? H / 2 + 12 : top + 168 + max(0, bottom - top - 306) * .42);
-  view.followX = clamp((296 - W) / 2 / 110 + .06, .06, .45);
+  view.followX = clamp((270 - W) / 2 / 110 + .06, .06, .45);
   view.followY = clamp((320 - (H - top)) / 2 / 118 + .05, .05, .4);
 
   const art = $('#art img'), aw = art.naturalWidth, ah = art.naturalHeight;
@@ -1041,7 +1129,7 @@ addEventListener('resize', () => { fit(); if (mode === 'pause') draw(game, 0); }
 $('#art img').addEventListener('load', fit);
 
 for (const i of document.images) if (i.parentElement.id !== 'art') sized(i);
-for (const n of ['rank1', 'rank2', 'rank3', 'rank4', 'ic-break', 'sound-off']) pic(n); // 後から出す画像の先読み
+for (const n of ['rank1', 'rank2', 'rank3', 'rank4', 'ic-break', 'sound-off', 't-end', 't-ko', 't-fall']) pic(n); // 後から出す画像の先読み
 try { if (localStorage.getItem('runebreak-sound') === '0') setSound(false); } catch { /* 保存できない環境 */ }
 fit();
 const boot = () => loadImages().then(() => { $('#start').disabled = false; requestAnimationFrame(frame); }).catch(() => setTimeout(boot, 1500)); // 読めなければやり直す
