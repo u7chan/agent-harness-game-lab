@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#080d14">
+  <title>BRICK DUEL — モバイル対戦ブロック崩し</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/qrcode.js"></script>
+  <script>
+    window.__peerReady = false;
+    window.__peerFail = false;
+    function __onPeerReady() {
+      window.__peerReady = true;
+      window.dispatchEvent(new Event('peerready'));
+    }
+    function __onPeerFail() {
+      window.__peerFail = true;
+      window.dispatchEvent(new Event('peerfail'));
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+          onload="__onPeerReady()"
+          onerror="__onPeerFail()"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen" aria-label="タイトル画面">
+      <canvas id="title-bg" aria-hidden="true"></canvas>
+      <div class="menu-scroll">
+        <div class="menu-card">
+          <header class="hero">
+            <div class="hero-bricks" aria-hidden="true">
+              <i class="hb hb-c"></i><i class="hb hb-g"></i><i class="hb hb-a"></i><i class="hb hb-r"></i>
+            </div>
+            <p class="hero-kicker">P2P KINETIC BREAKOUT</p>
+            <h1 class="hero-title">BRICK DUEL</h1>
+            <p class="hero-sub">最大6人 P2P対戦 ＆ VS CPU ブロック崩し</p>
+          </header>
+
+          <!-- Player Profile -->
+          <div class="panel-box profile-box">
+            <div class="profile-row">
+              <label for="player-name" class="field-label">プレイヤー名</label>
+              <input id="player-name" type="text" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="PLAYER">
+            </div>
+            <div class="color-row" id="color-swatches" role="radiogroup" aria-label="カラー選択"></div>
+          </div>
+
+          <!-- P2P Multiplayer Card -->
+          <div class="panel-box p2p-box">
+            <h2 class="section-title">P2P オンライン対戦 <span class="badge">MAX 6P</span></h2>
+            <button id="btn-host" type="button" class="btn btn-primary btn-full">
+              <span>部屋をつくる（ホスト）</span>
+            </button>
+            <div id="join-row" class="join-row">
+              <input id="join-code" maxlength="4" inputmode="text" autocomplete="off" spellcheck="false" placeholder="ABCD" aria-label="4文字のルームコード">
+              <button id="btn-join-go" type="button" class="btn btn-accent">参加</button>
+              <button id="qr-scan-btn" type="button" class="btn btn-ghost" aria-label="QRコードで参加">QR</button>
+            </div>
+            <p id="join-status" class="status-line" role="status" aria-live="polite"></p>
+          </div>
+
+          <!-- Quick Play: VS CPU / Solo -->
+          <div class="panel-box solo-box">
+            <h2 class="section-title">すぐ遊ぶ（ソロ / CPU）</h2>
+            <div class="seg-row">
+              <span class="seg-lbl">ルール</span>
+              <div id="rule-group" class="chip-group" role="radiogroup" aria-label="ルール選択">
+                <button type="button" class="chip active" data-rule="survival">サバイバル 3♥</button>
+                <button type="button" class="chip" data-rule="blitz">90秒スコア</button>
+              </div>
+            </div>
+            <div class="seg-row">
+              <span class="seg-lbl">CPU</span>
+              <div id="diff-group" class="chip-group" role="radiogroup" aria-label="CPU強さ">
+                <button type="button" class="chip" data-diff="easy">EASY</button>
+                <button type="button" class="chip active" data-diff="normal">NORMAL</button>
+                <button type="button" class="chip" data-diff="hard">HARD</button>
+              </div>
+            </div>
+            <div class="cta-pair">
+              <button id="btn-cpu" type="button" class="btn btn-amber">VS CPU バトル</button>
+              <button id="btn-solo" type="button" class="btn btn-ghost">SOLO</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <section id="screen-lobby" class="screen hidden" aria-label="対戦ロビー">
+      <div class="menu-scroll">
+        <div class="menu-card lobby-card">
+          <div class="lobby-head">
+            <p class="hero-kicker">P2P BATTLE ROOM</p>
+            <div class="code-display">
+              <span class="code-lbl">ROOM</span>
+              <strong id="lobby-code">----</strong>
+            </div>
+          </div>
+
+          <div class="lobby-share-row">
+            <button id="btn-copy-code" type="button" class="btn btn-ghost btn-compact">コピー</button>
+            <button id="btn-share-invite" type="button" class="btn btn-ghost btn-compact">共有</button>
+            <button id="invite-btn" type="button" class="btn btn-accent btn-compact">QR招待</button>
+          </div>
+
+          <div class="panel-box">
+            <div class="seg-row">
+              <span class="seg-lbl">対戦ルール</span>
+              <div id="lobby-rule-group" class="chip-group">
+                <button type="button" class="chip active" data-rule="survival">サバイバル 3♥</button>
+                <button type="button" class="chip" data-rule="blitz">90秒スコア</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2 class="section-title">参加者 <span id="lobby-count" class="badge">1/6</span></h2>
+            <ul id="lobby-roster" class="roster-list"></ul>
+          </div>
+
+          <p id="lobby-status" class="status-line" role="status" aria-live="polite"></p>
+
+          <div class="lobby-actions">
+            <button id="btn-start" type="button" class="btn btn-primary btn-full">対戦スタート</button>
+            <p id="guest-wait-msg" class="wait-pill hidden">ホストの開始を待っています…</p>
+            <button id="btn-leave-lobby" type="button" class="btn btn-ghost btn-full">部屋を出る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen hidden" aria-label="対戦画面">
+      <header class="hud-top">
+        <div class="hud-left">
+          <span id="hud-room" class="hud-pill">VS CPU</span>
+          <span id="hud-timer" class="hud-timer">00:00</span>
+        </div>
+        <div class="hud-center">
+          <span id="hud-lives" class="hud-lives" aria-label="残機">♥♥♥</span>
+          <span id="hud-score" class="hud-score">0</span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-mute" type="button" class="icon-btn" aria-label="サウンド切替">🔊</button>
+          <button id="btn-pause" type="button" class="icon-btn" aria-label="ポーズ">⏸</button>
+        </div>
+      </header>
+
+      <div id="rivals-strip" class="rivals-strip" aria-label="対戦相手ボード"></div>
+
+      <div class="telemetry-bar">
+        <div class="gauge-wrap">
+          <span class="gauge-lbl">ATK</span>
+          <div class="gauge-track"><div id="gauge-fill" class="gauge-fill"></div></div>
+          <span id="gauge-pct" class="gauge-pct">0%</span>
+        </div>
+        <div id="power-badges" class="power-badges"></div>
+        <div id="incoming-badges" class="incoming-badges"></div>
+      </div>
+
+      <div id="arena-wrap" class="arena-wrap">
+        <canvas id="game-canvas" aria-label="ブロック崩しフィールド"></canvas>
+        <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+        <div id="toast-banner" class="toast-banner hidden" role="status"></div>
+      </div>
+
+      <div id="emote-bar" class="emote-bar hidden" aria-label="エモート送信">
+        <button type="button" class="emote-btn" data-emote="🔥">🔥</button>
+        <button type="button" class="emote-btn" data-emote="⚡">⚡</button>
+        <button type="button" class="emote-btn" data-emote="😱">😱</button>
+        <button type="button" class="emote-btn" data-emote="👏">👏</button>
+        <button type="button" class="emote-btn" data-emote="💪">💪</button>
+        <button type="button" class="emote-btn" data-emote="👑">👑</button>
+      </div>
+
+      <div class="touch-deck" id="touch-deck">
+        <div id="paddle-pad" class="paddle-pad" aria-label="パドル操作トラックパッド">
+          <div id="paddle-thumb" class="paddle-thumb"></div>
+          <span class="pad-hint">◀ SLIDE PADDLE ▶</span>
+        </div>
+        <button id="btn-smash" type="button" class="btn-smash">
+          <span class="smash-title">LAUNCH</span>
+          <span class="smash-sub">SMASH ⚡</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== QR INVITE MODAL ==================== -->
+  <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="qr-card">
+      <button id="qr-close" type="button" class="modal-x" aria-label="閉じる">×</button>
+      <p class="qr-kicker">INVITE</p>
+      <h2 id="qr-title">QRで招待</h2>
+      <p class="qr-room">ROOM <b id="qr-code">----</b></p>
+      <div class="qr-frame"><canvas id="qr-canvas" aria-label="招待QRコード"></canvas></div>
+      <p class="qr-hint">スマホのカメラで読み取ると、自動でこの部屋に参加できます。</p>
+      <div class="qr-modal-btns">
+        <button id="qr-copy" type="button" class="btn btn-primary btn-full">リンクをコピー</button>
+        <button id="qr-close2" type="button" class="btn btn-ghost btn-full">閉じる</button>
+      </div>
+      <p id="qr-status" class="status-line" role="status"></p>
+      <p id="qr-note" class="qr-note"></p>
+    </div>
+  </div>
+
+  <!-- ==================== QR SCANNER OVERLAY ==================== -->
+  <div id="qr-scan" class="hidden" role="dialog" aria-modal="true" aria-label="QRコードで参加">
+    <video id="qr-video" playsinline muted autoplay></video>
+    <div class="qr-scan-top">
+      <span class="qr-scan-title">QRで参加</span>
+      <button id="qr-scan-close" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div class="qr-scan-frame" aria-hidden="true"><i class="qr-scan-line"></i></div>
+    <div class="qr-scan-bottom">
+      <p class="qr-scan-hint" id="qr-scan-hint">招待QRを枠内に写してください</p>
+      <p class="qr-scan-status" id="qr-scan-status" role="status"></p>
+    </div>
+  </div>
+
+  <!-- ==================== PAUSE / HOST LOST MODAL ==================== -->
+  <div id="pause-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-card">
+      <h2 id="pause-title">PAUSE</h2>
+      <p id="pause-desc" class="modal-desc">対戦を一時停止しています。</p>
+      <div id="pause-invite-row" class="pause-invite-row hidden">
+        <span class="pause-room-lbl">ROOM <b id="pause-room-code">----</b></span>
+        <div class="lobby-share-row">
+          <button id="btn-pause-copy" type="button" class="btn btn-ghost btn-compact">コピー</button>
+          <button id="btn-pause-qr" type="button" class="btn btn-accent btn-compact">QR招待</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="btn btn-primary btn-full">再開する</button>
+        <button id="btn-quit-match" type="button" class="btn btn-danger btn-full">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESULT MODAL ==================== -->
+  <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card result-card">
+      <p id="result-badge" class="result-badge">MATCH RESULT</p>
+      <h2 id="result-title">VICTORY!</h2>
+      <p id="result-summary" class="modal-desc"></p>
+      <ul id="result-standings" class="standings-list"></ul>
+      <div class="modal-actions">
+        <button id="btn-rematch" type="button" class="btn btn-primary btn-full">もう一度</button>
+        <button id="btn-back-title" type="button" class="btn btn-ghost btn-full">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/breakout.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
