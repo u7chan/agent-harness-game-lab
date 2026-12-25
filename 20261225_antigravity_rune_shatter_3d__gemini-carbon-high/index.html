@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1848a8">
+  <title>RUNE SHATTER 3D</title>
+  <link rel="icon" href="assets/ui/portrait_blue.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 16-bit Pixel-Art Sky & Floating Islands Backdrop -->
+    <img id="sky-backdrop" class="px" src="assets/ui/sky_backdrop.webp" alt="" draggable="false">
+
+    <!-- Three.js 3D Pixel-Art Arena Viewport -->
+    <canvas id="game-canvas" aria-label="RUNE SHATTER 3D"></canvas>
+
+    <!-- World-Space Projected Image Badges (1P YOU Marker & KO/LVUP Popups) -->
+    <div id="world-ui-layer" class="hidden" aria-hidden="true">
+      <img id="you-marker" class="px world-you" src="assets/ui/badge_you.png" alt="" draggable="false">
+      <div id="popups-container"></div>
+    </div>
+
+    <!-- Pointer-Captured Touch Surface for Floating Virtual Joystick -->
+    <div id="stick-surface" class="hidden" aria-label="Move Joystick Area"></div>
+
+    <!-- Dynamic Floating Virtual Stick (spawns at touch coordinates) -->
+    <div id="stick-visual" class="hidden" aria-hidden="true">
+      <img id="stick-base-img" class="px" src="assets/ui/stick_base.png" alt="" draggable="false">
+      <img id="stick-knob-img" class="px" src="assets/ui/stick_knob.png" alt="" draggable="false">
+    </div>
+
+    <!-- 100% Image-Based Top Gameplay HUD -->
+    <header id="hud-top" class="hidden">
+      <!-- Left: 1P Blue Knight Status Card -->
+      <div class="hud-player-card">
+        <img class="px panel-bg" src="assets/ui/panel_hud.png" alt="" draggable="false">
+        <div class="hud-player-inner">
+          <img class="px hud-portrait" src="assets/ui/portrait_blue.png" alt="" draggable="false">
+          <div class="hud-stats-col">
+            <div class="hud-stat-top">
+              <img class="px lbl-img" src="assets/ui/lbl_lv.png" alt="" draggable="false">
+              <div id="hud-lv-digits" class="digit-strip"></div>
+              <img class="px lbl-img lbl-ko-gap" src="assets/ui/lbl_ko.png" alt="" draggable="false">
+              <div id="hud-ko-digits" class="digit-strip"></div>
+            </div>
+            <div class="hud-gauge-row">
+              <img class="px gauge-icon" src="assets/ui/icon_hp.png" alt="" draggable="false">
+              <div class="gauge-box">
+                <img class="px gauge-track" src="assets/ui/bar_track.png" alt="" draggable="false">
+                <div id="hp-fill-clip" class="gauge-clip">
+                  <img class="px gauge-fill-img" src="assets/ui/bar_hp_fill.png" alt="" draggable="false">
+                </div>
+              </div>
+            </div>
+            <div class="hud-gauge-row">
+              <img class="px gauge-icon" src="assets/ui/icon_xp.png" alt="" draggable="false">
+              <div class="gauge-box">
+                <img class="px gauge-track" src="assets/ui/bar_track.png" alt="" draggable="false">
+                <div id="xp-fill-clip" class="gauge-clip">
+                  <img id="xp-fill-img" class="px gauge-fill-img" src="assets/ui/bar_xp_fill.png" alt="" draggable="false">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Phase Icon & Countdown Timer + 4-Knight KO Chips -->
+      <div class="hud-center-col">
+        <div class="hud-timer-card">
+          <img id="timer-panel-img" class="px panel-bg" src="assets/ui/panel_timer.png" alt="" draggable="false">
+          <div class="hud-timer-inner">
+            <img id="phase-icon-img" class="px phase-icon" src="assets/ui/phase_cage.png" alt="" draggable="false">
+            <div id="hud-timer-digits" class="digit-strip timer-digits"></div>
+          </div>
+        </div>
+        <div class="hud-chips-row">
+          <div class="ko-chip">
+            <img class="px panel-bg" src="assets/ui/panel_chip_you.png" alt="" draggable="false">
+            <div class="ko-chip-inner">
+              <img class="px chip-face" src="assets/ui/portrait_blue.png" alt="" draggable="false">
+              <div id="chip-ko-0" class="digit-strip chip-digits"></div>
+            </div>
+          </div>
+          <div class="ko-chip">
+            <img class="px panel-bg" src="assets/ui/panel_chip.png" alt="" draggable="false">
+            <div class="ko-chip-inner">
+              <img class="px chip-face" src="assets/ui/portrait_red.png" alt="" draggable="false">
+              <div id="chip-ko-1" class="digit-strip chip-digits"></div>
+            </div>
+          </div>
+          <div class="ko-chip">
+            <img class="px panel-bg" src="assets/ui/panel_chip.png" alt="" draggable="false">
+            <div class="ko-chip-inner">
+              <img class="px chip-face" src="assets/ui/portrait_gold.png" alt="" draggable="false">
+              <div id="chip-ko-2" class="digit-strip chip-digits"></div>
+            </div>
+          </div>
+          <div class="ko-chip">
+            <img class="px panel-bg" src="assets/ui/panel_chip.png" alt="" draggable="false">
+            <div class="ko-chip-inner">
+              <img class="px chip-face" src="assets/ui/portrait_purple.png" alt="" draggable="false">
+              <div id="chip-ko-3" class="digit-strip chip-digits"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sound Toggle & Pause Image Buttons (>=48px) -->
+      <div class="hud-util-col">
+        <button id="btn-sound" class="util-btn" type="button" aria-label="Toggle Sound">
+          <img id="img-sound" class="px" src="assets/ui/btn_sound_on.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause" class="util-btn" type="button" aria-label="Pause Game">
+          <img class="px" src="assets/ui/btn_pause.png" alt="" draggable="false">
+        </button>
+      </div>
+    </header>
+
+    <!-- Dramatic Center Phase / Countdown Callout Image Banner -->
+    <div id="banner-layer" class="hidden" aria-hidden="true">
+      <img id="banner-img" class="px" src="assets/ui/banner_hunt.png" alt="" draggable="false">
+    </div>
+
+    <!-- Bottom-Right Action Image Buttons (Safe-Area Aware, >=74px) -->
+    <div id="controls-layer" class="hidden">
+      <button id="btn-dash" class="act-btn act-dash" type="button" aria-label="Body Slam Tackle">
+        <img id="img-dash" class="px" src="assets/ui/btn_dash.png" alt="" draggable="false">
+        <div id="cd-dash" class="cd-veil"></div>
+      </button>
+      <button id="btn-attack" class="act-btn act-attack" type="button" aria-label="Sword Slash">
+        <img id="img-attack" class="px" src="assets/ui/btn_attack.png" alt="" draggable="false">
+        <div id="cd-attack" class="cd-veil"></div>
+      </button>
+    </div>
+
+    <!-- Title Screen Overlay (Live 3D Arena Diorama Behind Pure Image UI) -->
+    <section id="screen-title" class="screen-overlay">
+      <div class="title-top-util">
+        <button id="btn-title-sound" class="util-btn" type="button" aria-label="Toggle Sound">
+          <img id="img-title-sound" class="px" src="assets/ui/btn_sound_on.png" alt="" draggable="false">
+        </button>
+      </div>
+      <div class="title-hero-wrap">
+        <img class="px title-logo-img" src="assets/ui/title_logo.png" alt="RUNE SHATTER 3D" draggable="false">
+      </div>
+      <div class="title-footer-wrap">
+        <img class="px legend-img" src="assets/ui/legend_strip.png" alt="" draggable="false">
+        <button id="btn-play" class="menu-img-btn btn-play-main" type="button" aria-label="Battle Start">
+          <img id="img-play" class="px" src="assets/ui/btn_play.png" alt="" draggable="false">
+        </button>
+      </div>
+    </section>
+
+    <!-- Pause Screen Overlay (100% Image UI) -->
+    <section id="screen-pause" class="screen-overlay modal-backdrop hidden">
+      <div class="modal-card">
+        <img class="px panel-bg" src="assets/ui/panel_modal.png" alt="" draggable="false">
+        <div class="modal-inner">
+          <img class="px modal-header-img" src="assets/ui/banner_paused.png" alt="Paused" draggable="false">
+          <button id="btn-resume" class="menu-img-btn" type="button" aria-label="Resume">
+            <img class="px" src="assets/ui/btn_resume.png" alt="" draggable="false">
+          </button>
+          <button id="btn-pause-retry" class="menu-img-btn" type="button" aria-label="Retry">
+            <img class="px" src="assets/ui/btn_retry.png" alt="" draggable="false">
+          </button>
+          <button id="btn-pause-title" class="menu-img-btn" type="button" aria-label="Back to Title">
+            <img class="px" src="assets/ui/btn_title.png" alt="" draggable="false">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Screen Overlay (100% Image UI) -->
+    <section id="screen-result" class="screen-overlay modal-backdrop hidden">
+      <div class="modal-card result-card">
+        <img class="px panel-bg" src="assets/ui/panel_modal.png" alt="" draggable="false">
+        <div class="modal-inner result-inner">
+          <img id="result-banner-img" class="px modal-header-img" src="assets/ui/banner_victory.png" alt="Result" draggable="false">
+          <div id="result-rows" class="result-rows"></div>
+          <div class="result-btn-row">
+            <button id="btn-retry" class="menu-img-btn result-half-btn" type="button" aria-label="Retry">
+              <img class="px" src="assets/ui/btn_retry.png" alt="" draggable="false">
+            </button>
+            <button id="btn-title" class="menu-img-btn result-half-btn" type="button" aria-label="Title">
+              <img class="px" src="assets/ui/btn_title.png" alt="" draggable="false">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="vendor/three.bundle.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

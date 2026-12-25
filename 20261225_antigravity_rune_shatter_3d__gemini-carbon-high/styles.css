@@ -1,0 +1,660 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #1848a8;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.px {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Backdrop & Three.js Canvas */
+#sky-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Projected World Callouts (1P YOU badge + KO/LVUP popups) */
+#world-ui-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.world-you {
+  position: absolute;
+  width: 58px;
+  height: auto;
+  transform: translate(-50%, -100%);
+  will-change: left, top;
+  filter: drop-shadow(0 3px 4px rgba(8, 12, 28, 0.55));
+}
+
+.world-popup {
+  position: absolute;
+  height: 30px;
+  width: auto;
+  transform: translate(-50%, -50%);
+  will-change: left, top, opacity;
+  filter: drop-shadow(0 3px 5px rgba(8, 12, 28, 0.65));
+}
+
+/* Touch Surface & Dynamic Floating Virtual Stick */
+#stick-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  touch-action: none;
+}
+
+#stick-visual {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 124px;
+  height: 124px;
+  margin-left: -62px;
+  margin-top: -62px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#stick-base-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#stick-knob-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  will-change: transform;
+}
+
+/* Top Gameplay Image HUD */
+#hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(10px, env(safe-area-inset-left));
+  padding-right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.panel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-player-card {
+  position: relative;
+  width: min(176px, 44vw);
+  height: 70px;
+  flex-shrink: 0;
+}
+
+.hud-player-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-portrait {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.hud-stats-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-stat-top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+
+.lbl-img {
+  height: 14px;
+  width: auto;
+}
+
+.lbl-ko-gap {
+  margin-left: 4px;
+}
+
+.digit-strip {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+}
+
+.digit-strip img {
+  height: 15px;
+  width: auto;
+  margin-left: -1px;
+}
+
+.hud-gauge-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.gauge-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.gauge-box {
+  position: relative;
+  flex: 1;
+  height: 12px;
+}
+
+.gauge-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-clip {
+  position: absolute;
+  left: 3%;
+  top: 14%;
+  width: 94%;
+  height: 72%;
+  overflow: hidden;
+  transition: width 0.12s ease-out;
+}
+
+.gauge-fill-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Center Timer & Score Chips */
+.hud-center-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-timer-card {
+  position: relative;
+  width: 112px;
+  height: 44px;
+}
+
+.hud-timer-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.phase-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.timer-digits {
+  height: 22px;
+}
+
+.timer-digits img {
+  height: 22px;
+  width: auto;
+}
+
+.hud-chips-row {
+  display: grid;
+  grid-template-columns: repeat(2, 46px);
+  gap: 3px;
+  justify-content: center;
+}
+
+.ko-chip {
+  position: relative;
+  width: 46px;
+  height: 23px;
+}
+
+.ko-chip-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chip-face {
+  width: 18px;
+  height: 18px;
+}
+
+.chip-digits, .chip-digits img {
+  height: 14px;
+}
+
+/* Top-Right Utility Buttons (>=48px) */
+.hud-util-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+button {
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  padding: 0;
+}
+
+.util-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease;
+}
+
+.util-btn:active {
+  transform: scale(0.92);
+}
+
+.util-btn img {
+  width: 48px;
+  height: 48px;
+}
+
+/* Center Phase / Countdown Callout Banner */
+#banner-layer {
+  position: absolute;
+  left: 50%;
+  top: 23%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  pointer-events: none;
+  width: min(88vw, 350px);
+  display: flex;
+  justify-content: center;
+}
+
+#banner-img {
+  max-width: 100%;
+  max-height: 92px;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgba(6, 10, 24, 0.55));
+  animation: bannerPop 0.24s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes bannerPop {
+  0% { transform: scale(0.55); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Bottom-Right Action Buttons (Safe-Area Aware, >=74px) */
+#controls-layer {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  z-index: 8;
+  pointer-events: auto;
+}
+
+.act-btn {
+  position: relative;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.act-dash {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  min-height: 76px;
+  margin-bottom: 4px;
+}
+
+.act-attack {
+  width: 90px;
+  height: 90px;
+  min-width: 90px;
+  min-height: 90px;
+}
+
+.act-btn img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cd-veil {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: rgba(8, 12, 26, 0.62);
+  pointer-events: none;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+
+/* Screen Overlays (Title, Pause, Result) */
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.title-top-util {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.title-hero-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 2vh;
+  pointer-events: none;
+}
+
+.title-logo-img {
+  width: min(90vw, 390px);
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(8, 14, 34, 0.65));
+  animation: floatLogo 2.8s ease-in-out infinite;
+}
+
+@keyframes floatLogo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.title-footer-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.legend-img {
+  width: min(92vw, 380px);
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgba(8, 14, 34, 0.55));
+}
+
+.menu-img-btn {
+  min-width: 210px;
+  min-height: 58px;
+  width: min(74vw, 270px);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease;
+}
+
+.menu-img-btn:active {
+  transform: scale(0.95);
+}
+
+.menu-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.btn-play-main {
+  width: min(80vw, 296px);
+  height: 74px;
+  filter: drop-shadow(0 8px 16px rgba(8, 14, 34, 0.6));
+}
+
+/* Pause & Result Modal Cards */
+.modal-backdrop {
+  justify-content: center;
+  background: rgba(8, 14, 30, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.modal-card {
+  position: relative;
+  width: min(90vw, 340px);
+  padding: 20px 18px 22px;
+}
+
+.modal-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header-img {
+  width: min(78vw, 275px);
+  height: auto;
+  margin-bottom: 4px;
+}
+
+.result-card {
+  width: min(92vw, 360px);
+}
+
+.result-rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 4px 0 8px;
+}
+
+.res-row {
+  position: relative;
+  width: 100%;
+  height: 48px;
+}
+
+.res-row-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.res-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.res-rank-img {
+  height: 24px;
+  width: auto;
+}
+
+.res-port-img {
+  width: 32px;
+  height: 32px;
+}
+
+.res-you-tag {
+  height: 22px;
+  width: auto;
+}
+
+.res-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.res-right .lbl-img {
+  height: 15px;
+}
+
+.res-right .digit-strip,
+.res-right .digit-strip img {
+  height: 17px;
+}
+
+.result-btn-row {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.result-half-btn {
+  flex: 1;
+  min-width: 120px;
+  width: auto;
+  height: 56px;
+}
+
+@media (max-width: 375px) {
+  .hud-player-card {
+    width: 152px;
+    height: 64px;
+  }
+  .hud-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  .hud-timer-card {
+    width: 98px;
+    height: 40px;
+  }
+  .ko-chip {
+    width: 42px;
+    height: 22px;
+  }
+  .act-dash {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    min-height: 68px;
+  }
+  .act-attack {
+    width: 80px;
+    height: 80px;
+    min-width: 80px;
+    min-height: 80px;
+  }
+}
