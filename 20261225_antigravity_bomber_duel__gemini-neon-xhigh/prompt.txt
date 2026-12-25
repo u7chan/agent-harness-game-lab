@@ -1,0 +1,7 @@
+モバイルで動く対戦型テトリスつくって
+P2P通信とそのマッチングには次のスキル使って
+https://github.com/u7chan/html-game-skills/tree/main/peerjs-room-multiplayer
+https://github.com/u7chan/html-game-skills/tree/main/qr-invite-join
+
+---
+同じノリでボンバーマン作って。素材は画像生成して。別フォルダで作てね　デプロイまでお願い
