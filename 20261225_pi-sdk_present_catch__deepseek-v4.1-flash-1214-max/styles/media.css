@@ -1,0 +1,38 @@
+/* ---------- Small / short screens (loaded last so these rules win) ---------- */
+@media (max-height: 660px) {
+  .open-footer { height: 186px; gap: 2px; }
+  .open-hint { padding: 7px 18px 7px 10px; }
+  .reward-title { font-size: 20px; }
+  .heading-ico { width: 18px; }
+}
+@media (max-height: 580px) {
+  .mascot { width: min(62%, 280px, 41dvh); }
+  .screen-title { gap: 4px; }
+  .reward-card { border-radius: 24px; }
+  .btn-home { width: 34px; height: 34px; top: 6px; left: 6px; }
+  .btn-home svg { width: 17px; height: 17px; }
+  .open-footer { height: 180px; }
+  .reward-note { font-size: 10px; }
+}
+@media (max-width: 340px) {
+  .open-heading { gap: 4px; padding: 0 38px; }
+  .reward-title { letter-spacing: .02em; }
+  .hud { gap: 6px; padding-left: 10px; padding-right: 62px; }
+  .hud-pill { padding: 0 11px 0 6px; }
+  .hud-gift { width: 29px; height: 29px; }
+  #hud-count { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .pulse, .reward-star, .btn-replay, .sparkle, .reward-sparkle,
+  .toy-cell.is-next, .toy-cell.is-next::after, .hint-gift, .open-hint, .heading-ico.h-right,
+  .timebar-fill::after {
+    animation: none !important;
+  }
+  .cell-burst, .cell-spark { display: none !important; }
+  .reward-card.pop, .reward-reveal.reveal-pop, .reward-title.title-pop,
+  .toy-cell.is-open .toy-pop, .strip-slot.is-new, .hud-pill.pop {
+    animation-duration: .01s !important;
+  }
+  .screen, .btn-mute, .toy-cell { transition-duration: .01s !important; }
+}

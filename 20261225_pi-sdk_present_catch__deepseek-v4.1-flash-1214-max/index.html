@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1233">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>プレゼントキャッチ</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/hud.css">
+<link rel="stylesheet" href="styles/title.css">
+<link rel="stylesheet" href="styles/open.css">
+<link rel="stylesheet" href="styles/media.css">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="ico-play" viewBox="0 0 36 36">
+    <path d="M12.4 6.4 L28.2 15.7 C30 16.7 30 19.3 28.2 20.3 L12.4 29.6 C10.6 30.6 8.4 29.3 8.4 27.2 L8.4 8.8 C8.4 6.7 10.6 5.4 12.4 6.4 Z" fill="#fff7e8" stroke="#fff7e8" stroke-width="4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-star" viewBox="0 0 48 48">
+    <path d="M24 4.2 L30.2 16.8 L44.1 18.8 L34 28.6 L36.4 42.4 L24 35.9 L11.6 42.4 L14 28.6 L3.9 18.8 L17.8 16.8 Z" fill="#ffd166" stroke="#f2a51d" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M24 8.6 L28.2 17.4 L16.7 20.2 Z" fill="#fff0b8" opacity=".75"/>
+  </symbol>
+  <symbol id="ico-gift" viewBox="0 0 48 48">
+    <rect x="8" y="20" width="32" height="22" rx="4" fill="#e63946"/>
+    <rect x="5" y="14" width="38" height="10" rx="4" fill="#ff5d68"/>
+    <rect x="21" y="14" width="6" height="28" fill="#ffe7b0"/>
+    <rect x="5" y="24" width="38" height="6" fill="#ffe7b0"/>
+    <ellipse cx="18" cy="9" rx="7" ry="4.5" transform="rotate(-20 18 9)" fill="#ffd166"/>
+    <ellipse cx="30" cy="9" rx="7" ry="4.5" transform="rotate(20 30 9)" fill="#ffd166"/>
+    <circle cx="24" cy="11" r="4" fill="#f4a21b"/>
+  </symbol>
+  <symbol id="ico-replay" viewBox="0 0 48 48">
+    <path d="M38 24 A14 14 0 1 1 33.8 14.3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <path d="M25 11.2 L34.6 14.6 L29.4 23.4" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-home" viewBox="0 0 48 48">
+    <path d="M8 24 L24 9 L40 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12.5 22 V38 H35.5 V22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 38 V29 H27 V38 Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-sound-on" viewBox="0 0 48 48">
+    <path d="M7 18 H14 L23 10 V38 L14 30 H7 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M29.5 18 Q34.5 24 29.5 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    <path d="M35 13 Q43.5 24 35 35" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-sound-off" viewBox="0 0 48 48">
+    <path d="M7 18 H14 L23 10 V38 L14 30 H7 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M31 18 L41 30 M41 18 L31 30" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-sparkle" viewBox="0 0 32 32">
+    <path d="M16 1 C17.6 10 22 14.4 31 16 C22 17.6 17.6 22 16 31 C14.4 22 10 17.6 1 16 C10 14.4 14.4 10 16 1 Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="st-star" viewBox="0 0 64 64">
+    <path d="M32 6.5 L39 20.8 L54.8 23.2 L43.4 34.3 L46.1 50.2 L32 42.7 L17.9 50.2 L20.6 34.3 L9.2 23.2 L25 20.8 Z" fill="#ffd166" stroke="#f0a01a" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M32 11 L35.8 19.8 L24.6 22.4 Z" fill="#fff0b8" opacity=".75"/>
+    <circle cx="26" cy="30" r="2.4" fill="#5b3a1a"/>
+    <circle cx="38" cy="30" r="2.4" fill="#5b3a1a"/>
+    <path d="M27 36 Q32 40.5 37 36" fill="none" stroke="#5b3a1a" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="21.5" cy="35.2" r="2.6" fill="#ff8e9b" opacity=".8"/>
+    <circle cx="42.5" cy="35.2" r="2.6" fill="#ff8e9b" opacity=".8"/>
+  </symbol>
+  <symbol id="st-gift" viewBox="0 0 64 64">
+    <rect x="13" y="27" width="38" height="29" rx="6" fill="#e63946"/>
+    <rect x="10" y="19" width="44" height="12" rx="5" fill="#ff5d68"/>
+    <rect x="28.5" y="19" width="7" height="37" fill="#ffe7b0"/>
+    <rect x="10" y="32" width="44" height="7" fill="#ffe7b0"/>
+    <ellipse cx="25" cy="14" rx="9" ry="6" transform="rotate(-20 25 14)" fill="#ffd166"/>
+    <ellipse cx="39" cy="14" rx="9" ry="6" transform="rotate(20 39 14)" fill="#ffd166"/>
+    <circle cx="32" cy="17" r="5.2" fill="#f4a21b"/>
+    <path d="M18 45 Q20 48 23 45" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+  <symbol id="st-bell" viewBox="0 0 64 64">
+    <circle cx="32" cy="10" r="5" fill="none" stroke="#e8a020" stroke-width="4"/>
+    <path d="M32 12 C21 12 19 26 17 36 C16 41 13 44 11 47 L53 47 C51 44 48 41 47 36 C45 26 43 12 32 12 Z" fill="#ffd166" stroke="#e8a020" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M15 44 H49" stroke="#f4a21b" stroke-width="4" stroke-linecap="round"/>
+    <path d="M25 22 Q23 30 22 36" fill="none" stroke="#fff3c9" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>
+    <circle cx="32" cy="51" r="6" fill="#f4a21b" stroke="#d98c10" stroke-width="2"/>
+    <path d="M32 12 L27 6 M32 12 L37 6" stroke="#e63946" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="32" cy="13" r="3.6" fill="#e63946"/>
+  </symbol>
+  <symbol id="st-tree" viewBox="0 0 64 64">
+    <rect x="29" y="49" width="6" height="8" rx="1.5" fill="#8a5a34"/>
+    <path d="M32 6 L43 21 H21 Z" fill="#3aa876" stroke="#1f8058" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M32 17 L47 35 H17 Z" fill="#309a6b" stroke="#1f8058" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M32 29 L53 51 H11 Z" fill="#288c60" stroke="#1f8058" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M32 3.5 L33.8 7.8 L38.4 8.2 L34.9 11.1 L36 15.6 L32 13.2 L28 15.6 L29.1 11.1 L25.6 8.2 L30.2 7.8 Z" fill="#ffd166" stroke="#f0a01a" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="25" cy="29" r="3.4" fill="#ff5d68"/>
+    <circle cx="40" cy="32" r="3.4" fill="#ffd166"/>
+    <circle cx="22" cy="44" r="3.6" fill="#6be4ff"/>
+    <circle cx="42" cy="45" r="3.6" fill="#ff8ac2"/>
+    <circle cx="32" cy="40" r="3" fill="#fff3cf"/>
+    <ellipse cx="32" cy="57" rx="21" ry="4.5" fill="#eef5ff"/>
+  </symbol>
+  <symbol id="st-snowman" viewBox="0 0 64 64">
+    <path d="M16 36 L7 28 M9 30 L5 25 M9 30 L4 32" stroke="#8a5a34" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M48 36 L57 28 M55 30 L59 25 M55 30 L60 32" stroke="#8a5a34" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <ellipse cx="32" cy="55" rx="19" ry="4.5" fill="#dfeafb"/>
+    <circle cx="32" cy="44" r="15" fill="#fbfdff" stroke="#c9dcf5" stroke-width="2.4"/>
+    <circle cx="32" cy="25" r="11.5" fill="#fbfdff" stroke="#c9dcf5" stroke-width="2.4"/>
+    <rect x="21" y="12" width="22" height="5" rx="2.5" fill="#3d4a6b"/>
+    <rect x="25" y="2.5" width="14" height="11" rx="3" fill="#4b5a82"/>
+    <path d="M21 34 Q32 40 43 34 L42 39 Q32 45 22 39 Z" fill="#e63946"/>
+    <path d="M38 38 L44 40 L43 50 L37 48 Z" fill="#d82838"/>
+    <circle cx="32" cy="43" r="2.6" fill="#3d4a6b"/>
+    <circle cx="32" cy="49" r="2.6" fill="#3d4a6b"/>
+    <circle cx="28" cy="23" r="2" fill="#3d4a6b"/>
+    <circle cx="36" cy="23" r="2" fill="#3d4a6b"/>
+    <path d="M32 26 L41 29 L32 31 Z" fill="#ff8a1f"/>
+    <circle cx="23.5" cy="29" r="2.4" fill="#ffb3bd"/>
+    <circle cx="40.5" cy="29" r="2.4" fill="#ffb3bd"/>
+  </symbol>
+  <symbol id="st-reindeer" viewBox="0 0 64 64">
+    <g fill="none" stroke="#e7c084" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 20 C21 14 19 10 16 5"/>
+      <path d="M20 12 C16 12 12 10 9 6"/>
+      <path d="M41 20 C43 14 45 10 48 5"/>
+      <path d="M44 12 C48 12 52 10 55 6"/>
+    </g>
+    <ellipse cx="14" cy="29" rx="7" ry="4.5" transform="rotate(-30 14 29)" fill="#b67a4e"/>
+    <ellipse cx="50" cy="29" rx="7" ry="4.5" transform="rotate(30 50 29)" fill="#b67a4e"/>
+    <ellipse cx="32" cy="35" rx="20" ry="19" fill="#c58a5c"/>
+    <ellipse cx="32" cy="43" rx="12.5" ry="9.5" fill="#fbe8d2"/>
+    <circle cx="24.5" cy="33" r="2.6" fill="#3a2418"/>
+    <circle cx="39.5" cy="33" r="2.6" fill="#3a2418"/>
+    <circle cx="23.8" cy="32.2" r=".9" fill="#fff"/>
+    <circle cx="38.8" cy="32.2" r=".9" fill="#fff"/>
+    <circle cx="32" cy="42.5" r="4.8" fill="#f03a46"/>
+    <ellipse cx="30.2" cy="40.8" rx="1.6" ry="1" fill="#fff" opacity=".8"/>
+    <path d="M28.5 50.4 Q32 53.4 35.5 50.4" fill="none" stroke="#7a4527" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="19.5" cy="42" r="3" fill="#ff9aa8" opacity=".8"/>
+    <circle cx="44.5" cy="42" r="3" fill="#ff9aa8" opacity=".8"/>
+  <symbol id="toy-bear" viewBox="0 0 64 64">
+    <circle cx="16" cy="17" r="8" fill="#b97a4c"/><circle cx="16" cy="17" r="4.4" fill="#f3c9a5"/>
+    <circle cx="48" cy="17" r="8" fill="#b97a4c"/><circle cx="48" cy="17" r="4.4" fill="#f3c9a5"/>
+    <ellipse cx="32" cy="48" rx="17" ry="14" fill="#c98b5c"/>
+    <ellipse cx="32" cy="51" rx="9.5" ry="8.5" fill="#f6dcc0"/>
+    <ellipse cx="16" cy="46" rx="5.5" ry="7.5" transform="rotate(25 16 46)" fill="#b97a4c"/>
+    <ellipse cx="48" cy="46" rx="5.5" ry="7.5" transform="rotate(-25 48 46)" fill="#b97a4c"/>
+    <circle cx="32" cy="28" r="16" fill="#c98b5c"/>
+    <ellipse cx="32" cy="33" rx="8.5" ry="6.8" fill="#f6dcc0"/>
+    <circle cx="25.5" cy="26" r="2.4" fill="#3a2418"/><circle cx="38.5" cy="26" r="2.4" fill="#3a2418"/>
+    <circle cx="26.2" cy="25.2" r=".8" fill="#fff"/><circle cx="39.2" cy="25.2" r=".8" fill="#fff"/>
+    <ellipse cx="32" cy="31.5" rx="3.2" ry="2.5" fill="#3a2418"/>
+    <path d="M28.5 36.5 Q32 39.6 35.5 36.5" fill="none" stroke="#3a2418" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="20.5" cy="33" r="2.6" fill="#ff9aa8" opacity=".75"/><circle cx="43.5" cy="33" r="2.6" fill="#ff9aa8" opacity=".75"/>
+    <path d="M24 44 Q32 48 40 44" stroke="#e63946" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="46" r="3" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-bunny" viewBox="0 0 64 64">
+    <ellipse cx="23" cy="16" rx="5.5" ry="13" transform="rotate(-8 23 16)" fill="#fbf3ea" stroke="#e4d2c2" stroke-width="2"/>
+    <ellipse cx="23" cy="17" rx="2.6" ry="8.5" transform="rotate(-8 23 17)" fill="#ffb7c5"/>
+    <ellipse cx="41" cy="16" rx="5.5" ry="13" transform="rotate(8 41 16)" fill="#fbf3ea" stroke="#e4d2c2" stroke-width="2"/>
+    <ellipse cx="41" cy="17" rx="2.6" ry="8.5" transform="rotate(8 41 17)" fill="#ffb7c5"/>
+    <ellipse cx="32" cy="49" rx="15" ry="12.5" fill="#fbf3ea" stroke="#e4d2c2" stroke-width="2"/>
+    <ellipse cx="32" cy="34" rx="15.5" ry="14" fill="#fbf3ea" stroke="#e4d2c2" stroke-width="2"/>
+    <circle cx="26" cy="33" r="2.3" fill="#3a2b3a"/><circle cx="38" cy="33" r="2.3" fill="#3a2b3a"/>
+    <circle cx="26.7" cy="32.2" r=".8" fill="#fff"/><circle cx="38.7" cy="32.2" r=".8" fill="#fff"/>
+    <ellipse cx="32" cy="37.5" rx="2.4" ry="1.8" fill="#ff8fa3"/>
+    <path d="M32 39.2 L32 41.5 M32 41.5 Q29 44 27 42 M32 41.5 Q35 44 37 42" fill="none" stroke="#8a5a6a" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="21" cy="38.5" r="2.6" fill="#ffb7c5" opacity=".8"/><circle cx="43" cy="38.5" r="2.6" fill="#ffb7c5" opacity=".8"/>
+    <path d="M23 45 Q32 50 41 45" stroke="#5fb8ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="47.5" r="3.2" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-robot" viewBox="0 0 64 64">
+    <path d="M32 8 V15" stroke="#7b8aa8" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="7" r="3.6" fill="#ffd166"/>
+    <rect x="10" y="34" width="9" height="16" rx="4" fill="#8f6bd8"/>
+    <rect x="45" y="34" width="9" height="16" rx="4" fill="#8f6bd8"/>
+    <rect x="19" y="34" width="26" height="19" rx="5" fill="#5fb8ff"/>
+    <rect x="24" y="39" width="16" height="8" rx="2.5" fill="#eaf6ff"/>
+    <circle cx="28" cy="43" r="1.8" fill="#ff5d68"/><circle cx="36" cy="43" r="1.8" fill="#ffd166"/>
+    <rect x="21" y="53" width="8" height="6" rx="2.5" fill="#7b8aa8"/><rect x="35" y="53" width="8" height="6" rx="2.5" fill="#7b8aa8"/>
+    <rect x="14" y="15" width="36" height="21" rx="7" fill="#7b8aa8"/>
+    <rect x="18" y="19" width="28" height="13" rx="4.5" fill="#d7ecff"/>
+    <circle cx="26" cy="25.5" r="3.2" fill="#2d3a5c"/><circle cx="38" cy="25.5" r="3.2" fill="#2d3a5c"/>
+    <circle cx="27" cy="24.5" r="1" fill="#fff"/><circle cx="39" cy="24.5" r="1" fill="#fff"/>
+    <rect x="28" y="28.5" width="8" height="2" rx="1" fill="#ff5d68"/>
+    <circle cx="13" cy="23" r="3" fill="#ffd166"/><circle cx="51" cy="23" r="3" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-car" viewBox="0 0 64 64">
+    <path d="M8 38 Q8 31 15 30 L20 29 L26 19 Q28 16 32 16 L41 16 Q45 16 47 20 L51 29 Q57 30 57 36 L57 41 Q57 44 53 44 L11 44 Q7 44 7 40 Z" fill="#ff5d68"/>
+    <path d="M25 29 L29 21 Q30 19 33 19 L39 19 Q42 19 44 22 L47 29 Z" fill="#cdeaff"/>
+    <path d="M36 19 L36 29" stroke="#ff5d68" stroke-width="2.6"/>
+    <rect x="8" y="38" width="49" height="5" fill="#d82838" opacity=".55"/>
+    <circle cx="18" cy="45" r="7.5" fill="#3a3f58"/><circle cx="18" cy="45" r="3.4" fill="#dfe8f7"/>
+    <circle cx="46" cy="45" r="7.5" fill="#3a3f58"/><circle cx="46" cy="45" r="3.4" fill="#dfe8f7"/>
+    <circle cx="53" cy="34" r="3" fill="#ffe27a"/>
+    <rect x="53" y="39" width="6" height="4" rx="2" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-train" viewBox="0 0 64 64">
+    <rect x="30" y="14" width="9" height="14" rx="2" fill="#2d3a5c"/>
+    <rect x="27" y="11" width="15" height="6" rx="3" fill="#ffd166"/>
+    <circle cx="20" cy="18" r="4" fill="#cfe8ff" opacity=".9"/><circle cx="25" cy="11" r="3" fill="#eaf6ff" opacity=".9"/>
+    <rect x="37" y="20" width="18" height="21" rx="4" fill="#ffd166"/>
+    <rect x="41" y="24" width="10" height="9" rx="2" fill="#bfe6ff"/>
+    <path d="M12 41 V29 Q12 26 15 26 H39 Q42 26 42 29 V41 Z" fill="#2a9d8f"/>
+    <rect x="15" y="30" width="14" height="6" rx="3" fill="#8ff0e2"/>
+    <circle cx="19.5" cy="33" r="1.9" fill="#1e5f58"/><circle cx="25" cy="33" r="1.9" fill="#1e5f58"/>
+    <rect x="8" y="40" width="50" height="6" rx="3" fill="#e63946"/>
+    <path d="M51 42 L60 47 V51 H48 Z" fill="#ffd166"/>
+    <circle cx="19" cy="50" r="7" fill="#2d3a5c"/><circle cx="19" cy="50" r="2.8" fill="#ffd166"/>
+    <circle cx="35" cy="50" r="7" fill="#2d3a5c"/><circle cx="35" cy="50" r="2.8" fill="#ffd166"/>
+    <circle cx="50" cy="50" r="6" fill="#2d3a5c"/><circle cx="50" cy="50" r="2.4" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-rocket" viewBox="0 0 64 64">
+    <path d="M32 5 C42 13 44 27 42 40 H22 C20 27 22 13 32 5 Z" fill="#fdfbf6" stroke="#cfd9ea" stroke-width="2"/>
+    <path d="M32 5 C37 9 40 14 41 20 H23 C24 14 27 9 32 5 Z" fill="#ff5d68"/>
+    <circle cx="32" cy="28" r="6.5" fill="#9bd8ff" stroke="#e8f4ff" stroke-width="2.5"/>
+    <circle cx="30" cy="26" r="1.8" fill="#fff" opacity=".85"/>
+    <path d="M22 34 L12 46 L14 52 L23 45 Z" fill="#ffd166"/>
+    <path d="M42 34 L52 46 L50 52 L41 45 Z" fill="#ffd166"/>
+    <rect x="25" y="41" width="14" height="7" rx="2" fill="#3a7bd5"/>
+    <path d="M27 48 Q24 55 27 59 Q30 55 29 48 Z" fill="#ff9f1c"/>
+    <path d="M35 48 Q38 55 35 59 Q32 55 33 48 Z" fill="#ffd166"/>
+  </symbol>
+  <symbol id="toy-dino" viewBox="0 0 64 64">
+    <path d="M14 45 Q7 46 4 52" fill="none" stroke="#4cbb8a" stroke-width="7" stroke-linecap="round"/>
+    <rect x="21" y="46" width="8" height="12" rx="3.5" fill="#3aa876"/>
+    <rect x="36" y="46" width="8" height="12" rx="3.5" fill="#3aa876"/>
+    <ellipse cx="31" cy="39" rx="19" ry="13.5" fill="#4cbb8a"/>
+    <path d="M43 38 Q44 28 49 22" fill="none" stroke="#4cbb8a" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="50" cy="21" r="10.5" fill="#4cbb8a"/>
+    <ellipse cx="28" cy="44" rx="11" ry="6.5" fill="#d6f5e3"/>
+    <path d="M23 27 L26 19 L30 26 Z" fill="#ffd166"/>
+    <path d="M32 25.5 L36 18 L39 26 Z" fill="#ffd166"/>
+    <circle cx="50" cy="19.5" r="2.4" fill="#22402f"/><circle cx="50.8" cy="18.7" r=".85" fill="#fff"/>
+    <circle cx="58" cy="21" r="1.4" fill="#2b5c45"/>
+    <path d="M52 25.5 Q55 27.5 58 25.5" fill="none" stroke="#2b5c45" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="46" cy="25.5" r="2.4" fill="#ffb7c5" opacity=".85"/>
+    <circle cx="24" cy="39" r="2.5" fill="#ffd166"/><circle cx="32" cy="42" r="2.5" fill="#ffd166"/><circle cx="24" cy="44" r="2" fill="#ff8fa3"/>
+  </symbol>
+  <symbol id="toy-ball" viewBox="0 0 64 64">
+    <defs><clipPath id="ballClip"><circle cx="32" cy="33" r="24"/></clipPath></defs>
+    <circle cx="32" cy="33" r="24" fill="#fdfbf6"/>
+    <g clip-path="url(#ballClip)">
+      <path d="M32 9 C46 18 46 48 32 57 L32 9 Z" fill="#5fb8ff"/>
+      <path d="M32 9 C18 18 18 48 32 57 L32 9 Z" fill="#ff5d68"/>
+      <path d="M8 24 Q32 34 56 24 L56 31 Q32 41 8 31 Z" fill="#ffd166"/>
+      <path d="M8 44 Q32 52 56 44 L56 50 Q32 58 8 50 Z" fill="#4cbb8a"/>
+    </g>
+    <circle cx="32" cy="33" r="24" fill="none" stroke="#d8e2f0" stroke-width="2.5"/>
+    <circle cx="26" cy="19" r="4.5" fill="#fff" opacity=".75"/>
+  </symbol>
+  <symbol id="toy-blocks" viewBox="0 0 64 64">
+    <rect x="9" y="34" width="22" height="22" rx="5" fill="#ff5d68"/>
+    <path d="M20 38.5 L22 42.8 L26.6 43.3 L23.2 46.4 L24.2 51 L20 48.6 L15.8 51 L16.8 46.4 L13.4 43.3 L18 42.8 Z" fill="#fff3c9"/>
+    <rect x="33" y="34" width="22" height="22" rx="5" fill="#5fb8ff"/>
+    <circle cx="44" cy="45" r="6" fill="#eaf6ff"/>
+    <rect x="21" y="12" width="22" height="22" rx="5" fill="#ffd166"/>
+    <path d="M32 17.5 C34.6 14 39.5 14.4 39.5 18 C39.5 21 35.6 21.2 32 24.5 C28.4 21.2 24.5 21 24.5 18 C24.5 14.4 29.4 14 32 17.5 Z" fill="#ff7a8a"/>
+    <circle cx="15" cy="24" r="4" fill="#4cbb8a"/><circle cx="49" cy="25" r="3" fill="#ff9f1c"/>
+  </symbol>
+  <symbol id="toy-drum" viewBox="0 0 64 64">
+    <path d="M16 22 L44 8 M48 22 L20 8" stroke="#c98b5c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="44" cy="8" r="4.5" fill="#ffd166"/><circle cx="20" cy="8" r="4.5" fill="#ffd166"/>
+    <path d="M9 40 V46 C9 53 19 58 32 58 C45 58 55 53 55 46 V40 Z" fill="#e63946"/>
+    <path d="M9 44 L17 49 L23 43 L32 50 L41 43 L47 49 L55 44" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="37" rx="23" ry="12.5" fill="#fff6e4" stroke="#e63946" stroke-width="3"/>
+    <ellipse cx="32" cy="37" rx="15" ry="7.5" fill="none" stroke="#f0d2a8" stroke-width="2"/>
+  </symbol>
+  <symbol id="toy-top" viewBox="0 0 64 64">
+    <rect x="29" y="6" width="6" height="12" rx="3" fill="#ffd166"/>
+    <ellipse cx="32" cy="18" rx="9" ry="3.5" fill="#f4a21b"/>
+    <path d="M10 26 Q32 19 54 26 L42 46 Q37 53 32 58 Q27 53 22 46 Z" fill="#5fb8ff"/>
+    <path d="M12 28 Q32 36 52 28 L49 34 Q32 42 15 34 Z" fill="#ffd166"/>
+    <path d="M22 46 Q27 44 32 46 Q37 44 42 46 Q39 52 32 58 Q25 52 22 46 Z" fill="#ff5d68"/>
+    <ellipse cx="32" cy="26" rx="21" ry="5.5" fill="#eaf6ff" opacity=".6"/>
+    <circle cx="24" cy="36" r="2.5" fill="#fff" opacity=".85"/>
+  </symbol>
+  <symbol id="toy-capsule" viewBox="0 0 64 64">
+    <path d="M32 7 C47 7 55 20 55 34 H9 C9 20 17 7 32 7 Z" fill="#ff8ac2"/>
+    <path d="M9 34 H55 C55 48 47 57 32 57 C17 57 9 48 9 34 Z" fill="#bfe6ff"/>
+    <path d="M9 34 H55" stroke="#fff" stroke-width="3"/>
+    <path d="M12 34 L18 29 L24 34 L30 29 L36 34 L42 29 L48 34 L52 30" fill="none" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="32" cy="23" rx="11" ry="9" fill="#fff" opacity=".8"/>
+    <path d="M32 17 L33.8 20.6 L37.8 21.2 L34.9 24 L35.6 28 L32 26.1 L28.4 28 L29.1 24 L26.2 21.2 L30.2 20.6 Z" fill="#ffd166"/>
+    <circle cx="22" cy="44" r="3" fill="#ff8ac2" opacity=".8"/><circle cx="42" cy="44" r="3" fill="#ff8ac2" opacity=".8"/>
+    <path d="M27 46 Q32 50 37 46" fill="none" stroke="#3a6d99" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="app">
+  <canvas id="stage" aria-label="クリスマスツリーからおちてくるプレゼントをうけとるゲーム"></canvas>
+
+  <div id="hud" class="hud is-hidden" aria-hidden="true">
+    <div id="hud-pill" class="hud-pill">
+      <svg class="hud-gift" aria-hidden="true"><use href="#ico-gift"></use></svg>
+      <span id="hud-count">0</span>
+    </div>
+    <div id="timebar" class="timebar" role="progressbar" aria-label="のこりじかん" aria-valuemin="0" aria-valuemax="38" aria-valuenow="38">
+      <div class="timebar-track">
+        <div id="timebar-fill" class="timebar-fill"></div>
+        <div id="timebar-knob" class="timebar-knob" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ico-star"></use></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-mute" class="btn-mute is-hidden" type="button" aria-label="おとをけす" aria-pressed="false">
+    <svg aria-hidden="true"><use id="mute-use" href="#ico-sound-on"></use></svg>
+  </button>
+
+  <section id="screen-title" class="screen screen-title" aria-label="タイトル">
+    <span class="sparkle sp-1" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="sparkle sp-2" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="sparkle sp-3" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="sparkle sp-4" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+
+    <svg class="mascot" viewBox="0 0 320 360" aria-hidden="true">
+      <defs>
+        <linearGradient id="mFur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#d8a073"/>
+          <stop offset="1" stop-color="#b5774b"/>
+        </linearGradient>
+        <linearGradient id="mCream" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff7e9"/>
+          <stop offset="1" stop-color="#f2d5b4"/>
+        </linearGradient>
+        <radialGradient id="mNose" cx=".35" cy=".3" r=".85">
+          <stop offset="0" stop-color="#ff9a9a"/>
+          <stop offset=".45" stop-color="#ff3b47"/>
+          <stop offset="1" stop-color="#c41c2b"/>
+        </radialGradient>
+        <linearGradient id="mScarf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff626d"/>
+          <stop offset="1" stop-color="#d62738"/>
+        </linearGradient>
+        <linearGradient id="mGift" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#40c191"/>
+          <stop offset="1" stop-color="#1e8762"/>
+        </linearGradient>
+        <radialGradient id="mGlow" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffd166" stop-opacity=".42"/>
+          <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="160" cy="196" r="152" fill="url(#mGlow)"/>
+      <ellipse cx="160" cy="342" rx="96" ry="12" fill="#050b25" opacity=".38"/>
+
+      <!-- antlers -->
+      <g fill="none" stroke="#e7c084" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M132 104 C126 78 118 56 108 28"/>
+        <path d="M122 72 C104 70 88 60 78 44"/>
+        <path d="M114 48 C108 38 100 30 88 24"/>
+        <path d="M188 104 C194 78 202 56 212 28"/>
+        <path d="M198 72 C216 70 232 60 242 44"/>
+        <path d="M206 48 C212 38 220 30 232 24"/>
+      </g>
+      <g fill="none" stroke="#f9e2b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
+        <path d="M131 100 C125 76 119 56 109 30"/>
+        <path d="M189 100 C195 76 201 56 211 30"/>
+      </g>
+
+      <!-- ears -->
+      <ellipse cx="76" cy="160" rx="27" ry="15" transform="rotate(-28 76 160)" fill="#b5774b"/>
+      <ellipse cx="76" cy="159" rx="16" ry="7" transform="rotate(-28 76 159)" fill="#f3a7ae"/>
+      <ellipse cx="244" cy="160" rx="27" ry="15" transform="rotate(28 244 160)" fill="#b5774b"/>
+      <ellipse cx="244" cy="159" rx="16" ry="7" transform="rotate(28 244 159)" fill="#f3a7ae"/>
+
+      <!-- feet -->
+      <ellipse cx="124" cy="328" rx="30" ry="17" fill="#8d5a3a"/>
+      <ellipse cx="196" cy="328" rx="30" ry="17" fill="#8d5a3a"/>
+      <ellipse cx="124" cy="322" rx="30" ry="16" fill="url(#mFur)"/>
+      <ellipse cx="196" cy="322" rx="30" ry="16" fill="url(#mFur)"/>
+
+      <!-- body -->
+      <ellipse cx="160" cy="268" rx="76" ry="68" fill="url(#mFur)"/>
+      <ellipse cx="160" cy="282" rx="50" ry="44" fill="url(#mCream)"/>
+
+      <!-- waving arm -->
+      <path d="M228 258 Q254 250 270 222" fill="none" stroke="#b5774b" stroke-width="28" stroke-linecap="round"/>
+      <circle cx="273" cy="218" r="15" fill="#8d5a3a"/>
+
+      <!-- gift arm and gift -->
+      <path d="M94 262 Q78 278 84 298" fill="none" stroke="#b5774b" stroke-width="28" stroke-linecap="round"/>
+      <g>
+        <rect x="64" y="276" width="66" height="56" rx="10" fill="url(#mGift)"/>
+        <rect x="64" y="298" width="66" height="10" fill="#ffe2a0"/>
+        <rect x="91" y="276" width="12" height="56" fill="#ffe2a0"/>
+        <rect x="60" y="270" width="74" height="14" rx="7" fill="#ffd166"/>
+        <rect x="91" y="270" width="12" height="14" fill="#fff3cf"/>
+        <ellipse cx="84" cy="262" rx="13" ry="8" transform="rotate(-18 84 262)" fill="#ffd166"/>
+        <ellipse cx="110" cy="262" rx="13" ry="8" transform="rotate(18 110 262)" fill="#ffd166"/>
+        <circle cx="97" cy="264" r="7" fill="#f4a21b"/>
+      </g>
+
+      <!-- scarf -->
+      <path d="M96 234 Q160 266 224 234 L228 256 Q160 290 92 256 Z" fill="url(#mScarf)"/>
+      <path d="M196 254 L222 260 L230 308 L204 302 Z" fill="#d62738"/>
+      <path d="M207 303 L210 314 M217 305 L220 316 M227 306 L229 316" stroke="#ffe2a0" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+      <!-- head -->
+      <circle cx="160" cy="170" r="86" fill="url(#mFur)"/>
+      <ellipse cx="160" cy="192" rx="52" ry="40" fill="url(#mCream)"/>
+      <ellipse cx="104" cy="200" rx="15" ry="10" fill="#ff8e9b" opacity=".55"/>
+      <ellipse cx="216" cy="200" rx="15" ry="10" fill="#ff8e9b" opacity=".55"/>
+
+      <!-- eyes -->
+      <ellipse cx="129" cy="170" rx="11.5" ry="14.5" fill="#3a2418"/>
+      <circle cx="125" cy="163" r="5" fill="#fff"/>
+      <circle cx="133" cy="176" r="2.6" fill="#fff" opacity=".9"/>
+      <ellipse cx="191" cy="170" rx="11.5" ry="14.5" fill="#3a2418"/>
+      <circle cx="187" cy="163" r="5" fill="#fff"/>
+      <circle cx="195" cy="176" r="2.6" fill="#fff" opacity=".9"/>
+
+      <!-- nose and mouth -->
+      <circle cx="160" cy="198" r="18" fill="url(#mNose)"/>
+      <ellipse cx="154" cy="191" rx="5.5" ry="3.6" fill="#fff" opacity=".85" transform="rotate(-20 154 191)"/>
+      <path d="M145 221 Q160 234 175 221" fill="none" stroke="#7a4527" stroke-width="4.5" stroke-linecap="round"/>
+
+      <!-- sparkles -->
+      <g fill="#ffe9a8">
+        <path d="M42 118 C44 130 48 134 60 136 C48 138 44 142 42 154 C40 142 36 138 24 136 C36 134 40 130 42 118 Z" opacity=".9"/>
+        <path d="M278 118 C280 128 283 131 293 133 C283 135 280 138 278 148 C276 138 273 135 263 133 C273 131 276 128 278 118 Z" opacity=".85"/>
+        <path d="M258 76 C259.5 84 262 86.5 270 88 C262 89.5 259.5 92 258 100 C256.5 92 254 89.5 246 88 C254 86.5 256.5 84 258 76 Z" opacity=".8"/>
+      </g>
+    </svg>
+
+    <div class="title-play">
+      <span class="pulse pulse-1" aria-hidden="true"></span>
+      <span class="pulse pulse-2" aria-hidden="true"></span>
+      <button id="btn-play" class="btn-play" type="button" aria-label="あそぶ">
+        <svg aria-hidden="true"><use href="#ico-play"></use></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="screen-reward" class="screen screen-reward is-hidden" aria-label="ごほうび" aria-hidden="true">
+    <span class="reward-sparkle rsp-1" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="reward-sparkle rsp-2" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="reward-sparkle rsp-3" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+    <span class="reward-sparkle rsp-4" aria-hidden="true"><svg><use href="#ico-sparkle"></use></svg></span>
+
+    <div id="reward-card" class="reward-card">
+      <button id="btn-home" class="btn-home" type="button" aria-label="タイトルにもどる">
+        <svg aria-hidden="true"><use href="#ico-home"></use></svg>
+      </button>
+      <div class="open-heading">
+        <h2 id="reward-title" class="reward-title">あけちゃおう！</h2>
+        <svg class="heading-ico h-right" aria-hidden="true"><use href="#ico-sparkle"></use></svg>
+      </div>
+      <div id="toy-grid-wrap" class="toy-grid-wrap">
+        <div id="toy-grid" class="toy-grid"></div>
+      </div>
+      <div class="open-footer">
+        <div id="open-hint" class="open-hint">
+          <svg class="hint-gift" viewBox="0 0 48 48" aria-hidden="true"><use href="#ico-gift"></use></svg>
+          <span class="hint-words"><strong id="open-hint-main">タップで あける</strong><span><span id="open-sub-pre">のこり </span><b id="open-left">0</b><span id="open-sub-post"> こ</span></span></span>
+        </div>
+        <div id="reward-reveal" class="reward-reveal">
+          <div class="reward-score" aria-hidden="true">
+            <svg class="reward-star"><use href="#ico-star"></use></svg>
+            <span class="reward-plus">+<span id="reward-earned">0</span></span>
+          </div>
+          <p id="reward-total" class="reward-total">ほし ぜんぶで 0 こ</p>
+          <div id="sticker-strip" class="sticker-strip" aria-label="シールちょう"></div>
+          <p id="reward-note" class="reward-note"></p>
+          <button id="btn-replay" class="btn-replay" type="button">
+            <svg aria-hidden="true"><use href="#ico-replay"></use></svg>
+            <span>もういっかい</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="assets/vendor/three.min.js" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>

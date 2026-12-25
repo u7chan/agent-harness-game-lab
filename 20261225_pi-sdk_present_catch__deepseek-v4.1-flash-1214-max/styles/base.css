@@ -1,0 +1,84 @@
+:root {
+  --night: #08102c;
+  --cream: #fff6e4;
+  --cream-2: #ffe9c7;
+  --red: #e63946;
+  --red-dark: #b8202f;
+  --gold: #ffd166;
+  --gold-deep: #f4a21b;
+  --ink: #3c2a4d;
+  --font: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  font-family: var(--font);
+  color: var(--ink);
+  background: radial-gradient(100% 100% at 50% 30%, #17255c 0%, #070d26 72%);
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
+
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+#app {
+  position: relative;
+  width: min(100vw, 560px);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--night);
+  touch-action: none;
+  isolation: isolate;
+}
+@media (min-width: 600px) {
+  #app { box-shadow: 0 0 90px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .06); }
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
