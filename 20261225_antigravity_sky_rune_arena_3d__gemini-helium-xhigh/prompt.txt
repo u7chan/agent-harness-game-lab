@@ -1,0 +1,34 @@
+スマホ縦画面レシポンシブのブラウザゲームを、ビルド無し・依存ゼロで作る。index.htmlを開けば動く。
+画像・音声・BGMは生成してよい。
+
+## 手順
+1. 遊び(操作・ルール・勝敗)を1文で決める。曖昧なら1回だけ確認
+2. index.html/styles.css/script.jsを置く
+3. 状態→更新→描画→入力→UIの順に書く
+4. node --check後、ヘッドレスブラウザで実際に触って確認
+
+## 必須
+- viewportにviewport-fit=cover,user-scalable=no
+- html,bodyはheight100dvh・overflow hidden,touch-action none
+- ボタン44px以上、env(safe-area-inset-*)で端を避ける
+- pointerイベントをpointerIdで管理、setPointerCapture
+- 触った位置にスティック。離したら必ず止める
+- blurでポーズ
+
+## 完成条件
+縦・PC幅でスクロール0・エラー0。ピンチ/ダブルタップ/長押しで崩れず、離したら止まる。
+
+Game上のUIは全て画像で表現して。画像/BGM/音声はツールで作れる。
+
+Three.js で3Dで表現して。
+
+--------
+
+空に浮かぶドット絵の闘技場で、最初の30秒はルーンの柵に囲まれて落ちないままスライムやゴブリンを狩ってレベルを上げ、30秒経った瞬間に柵が砕けて場外へはじき飛ばすPvPvEアクションの絵を作ってください。見下ろし視点で、青マントの小さな騎士キャラが攻撃や体当たりをしていて、もし落ちても魔法陣とパラシュートで中央から無敵バリア付きで復帰する演出が伝わるように。自キャラがわかるように表現して。
+
+パワーアップ時は見た目を変化して（エフェクトをつけるなり）
+
+---
+provider = antigravity
+model = gemini-helium
+effort = xhigh

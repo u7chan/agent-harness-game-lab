@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3f8ef2">
+  <title>Sky Rune Arena 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-root">
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas" aria-label="Sky Rune Arena 3D"></canvas>
+
+    <!-- Fullscreen FX Flashes (Shatter / Hit / Level Up) -->
+    <div id="fx-flash" class="fx-flash"></div>
+    <div id="fx-vignette" class="fx-vignette"></div>
+
+    <!-- Floating Touch Stick Input Layer (below buttons, above canvas) -->
+    <div id="stick-zone" class="stick-zone is-hidden" aria-label="移動スティック操作エリア">
+      <div id="stick-wrap" class="stick-wrap is-hidden">
+        <img class="stick-base pix" src="assets/ui/stick_base.png" alt="" draggable="false">
+        <img id="stick-knob" class="stick-knob pix" src="assets/ui/stick_knob.png" alt="" draggable="false">
+      </div>
+    </div>
+
+    <!-- TITLE OVERLAY (Frameless over live 3D sky arena) -->
+    <section id="title-screen" class="overlay-screen">
+      <div class="title-top">
+        <img class="title-logo pix" src="assets/ui/title_logo.png" alt="Sky Rune Arena 3D" draggable="false">
+      </div>
+      <div class="title-bottom">
+        <button id="btn-play" class="img-btn wide-btn pulse-btn" type="button" aria-label="プレイ開始">
+          <img class="pix" src="assets/ui/btn_play.png" alt="" draggable="false">
+        </button>
+        <img class="hint-strip pix" src="assets/ui/hint_controls.png" alt="" draggable="false">
+      </div>
+    </section>
+
+    <!-- BATTLE HUD (100% Image-based) -->
+    <div id="hud-layer" class="hud-layer is-hidden">
+      <header class="hud-top">
+        <!-- Player Card -->
+        <div class="hud-player-box">
+          <img class="hud-portrait pix" src="assets/ui/portrait_blue.png" alt="" draggable="false">
+          <div class="hud-player-stats">
+            <div class="hud-lv-row">
+              <img class="mini-lbl pix" src="assets/ui/lbl_lv.png" alt="" draggable="false">
+              <span id="hud-lv" class="digit-row"></span>
+              <img id="hud-buff-icon" class="buff-icon pix is-hidden" src="assets/ui/icon_sword_buff.png" alt="" draggable="false">
+            </div>
+            <div class="exp-track">
+              <div id="hud-exp-fill" class="exp-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Phase & Countdown Timer -->
+        <div class="hud-center-box">
+          <img id="hud-phase-badge" class="phase-badge pix" src="assets/ui/banner_phase1.png" alt="" draggable="false">
+          <div id="hud-timer" class="digit-row timer-row"></div>
+        </div>
+
+        <!-- Right KO + Utility Buttons -->
+        <div class="hud-right-box">
+          <div class="hud-ko-pill">
+            <img class="mini-lbl pix" src="assets/ui/lbl_ko.png" alt="" draggable="false">
+            <span id="hud-ko" class="digit-row"></span>
+          </div>
+          <div class="hud-util-row">
+            <button id="btn-mute" class="img-btn icon-btn" type="button" aria-label="サウンド切替">
+              <img id="img-mute" class="pix" src="assets/ui/btn_sound_on.png" alt="" draggable="false">
+            </button>
+            <button id="btn-pause" class="img-btn icon-btn" type="button" aria-label="一時停止">
+              <img class="pix" src="assets/ui/btn_pause.png" alt="" draggable="false">
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Compact 4-Knight Scoreboard Strip -->
+      <div id="hud-rank-strip" class="rank-strip" aria-label="順位">
+        <div class="rank-chip" data-knight="0">
+          <img class="chip-port pix" src="assets/ui/portrait_blue.png" alt="" draggable="false">
+          <span class="chip-ko digit-row"></span>
+        </div>
+        <div class="rank-chip" data-knight="1">
+          <img class="chip-port pix" src="assets/ui/portrait_red.png" alt="" draggable="false">
+          <span class="chip-ko digit-row"></span>
+        </div>
+        <div class="rank-chip" data-knight="2">
+          <img class="chip-port pix" src="assets/ui/portrait_green.png" alt="" draggable="false">
+          <span class="chip-ko digit-row"></span>
+        </div>
+        <div class="rank-chip" data-knight="3">
+          <img class="chip-port pix" src="assets/ui/portrait_purple.png" alt="" draggable="false">
+          <span class="chip-ko digit-row"></span>
+        </div>
+      </div>
+
+      <!-- Event Popup Banner (Countdown / Break / LV UP / Power / Respawn) -->
+      <div id="event-banner-wrap" class="event-banner-wrap is-hidden">
+        <img id="event-banner-img" class="event-banner-img pix" src="assets/ui/cd_3.png" alt="" draggable="false">
+      </div>
+
+      <!-- Active Respawn Indicator -->
+      <div id="respawn-badge-wrap" class="respawn-badge-wrap is-hidden">
+        <img class="respawn-badge-img pix" src="assets/ui/badge_respawn.png" alt="" draggable="false">
+      </div>
+
+      <!-- Action Buttons (Right Thumb Arc) -->
+      <div class="action-btns">
+        <button id="btn-tackle" class="img-btn action-btn action-tackle" type="button" aria-label="体当たり">
+          <img id="img-tackle" class="pix" src="assets/ui/btn_tackle.png" alt="" draggable="false">
+          <div id="tackle-cd-mask" class="cd-mask"></div>
+        </button>
+        <button id="btn-attack" class="img-btn action-btn action-attack" type="button" aria-label="斬撃">
+          <img id="img-attack" class="pix" src="assets/ui/btn_attack.png" alt="" draggable="false">
+        </button>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <section id="pause-screen" class="modal-screen is-hidden">
+      <div class="modal-panel">
+        <img class="modal-banner pix" src="assets/ui/banner_paused.png" alt="一時停止" draggable="false">
+        <button id="btn-resume" class="img-btn modal-btn" type="button" aria-label="再開">
+          <img class="pix" src="assets/ui/btn_resume.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause-retry" class="img-btn modal-btn" type="button" aria-label="やり直す">
+          <img class="pix" src="assets/ui/btn_retry.png" alt="" draggable="false">
+        </button>
+        <button id="btn-pause-title" class="img-btn modal-btn" type="button" aria-label="タイトルへ">
+          <img class="pix" src="assets/ui/btn_title.png" alt="" draggable="false">
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULT MODAL -->
+    <section id="result-screen" class="modal-screen is-hidden">
+      <div class="modal-panel result-panel">
+        <img id="result-banner" class="modal-banner result-banner pix" src="assets/ui/banner_win.png" alt="結果" draggable="false">
+        <img id="result-rank" class="result-rank pix" src="assets/ui/rank_1.png" alt="" draggable="false">
+        <div id="result-table" class="result-table"></div>
+        <div class="result-actions">
+          <button id="btn-retry" class="img-btn modal-btn" type="button" aria-label="もう一度">
+            <img class="pix" src="assets/ui/btn_retry.png" alt="" draggable="false">
+          </button>
+          <button id="btn-result-title" class="img-btn modal-btn" type="button" aria-label="タイトルへ">
+            <img class="pix" src="assets/ui/btn_title.png" alt="" draggable="false">
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="vendor/three.bundle.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
