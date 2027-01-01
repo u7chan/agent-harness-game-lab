@@ -3,7 +3,7 @@
 コーディングエージェントのハーネスとモデルごとに作ったブラウザゲーム集。GitHub Pages で公開している。
 
 - 公開 URL: https://u7chan.github.io/agent-harness-game-lab/
-- 配信元: `main` ブランチのルート。`main` に push すると自動で反映される（ビルドやワークフローはない）
+- 配信元: `main` ブランチのルート。`main` に push すると `.github/workflows/pages.yml` が静的ファイルをそのままデプロイする（ビルドはない）。Node.js 20 廃止の警告を避けるため、GitHub 標準の自動ワークフローではなくこの独自ワークフローを使う（Pages の Source は「GitHub Actions」）
 - 配信するのは最新版だけ。過去版用のページや URL は作らない
 
 ## ゲーム一覧
