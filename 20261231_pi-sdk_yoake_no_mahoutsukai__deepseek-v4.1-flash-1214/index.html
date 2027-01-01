@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja" data-orient="portrait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#081226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="夜明けまでの魔法使い — 幻想的な夜の森を駆け、宵闇の主を討って暁を呼ぶ見下ろし型サバイバルアクション。">
+<title>夜明けまでの魔法使い</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1430'/%3E%3Cpath d='M21 5a11 11 0 1 0 6 19A9 9 0 0 1 21 5z' fill='%23ffd27a'/%3E%3Ccircle cx='9' cy='21' r='1.6' fill='%236fe4d4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="夜明けまでの魔法使い ゲーム画面"></canvas>
+
+  <!-- ============================== HUD ============================== -->
+  <header id="hud" aria-label="ゲーム情報">
+    <div class="hud-left">
+      <div class="hearts" id="hud-hearts" role="img" aria-label="体力"></div>
+      <div class="xp-row">
+        <span class="lv-badge">Lv.<b id="hud-level">1</b></span>
+        <div class="xp-track" aria-hidden="true"><i id="hud-xp"></i></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="clock">
+        <i class="orb-ico moon" id="hud-orb" aria-hidden="true"></i>
+        <div class="clock-text">
+          <small id="hud-clock-label">夜明けまで</small>
+          <b id="hud-clock">3:00</b>
+          <span class="clock-track" aria-hidden="true"><i id="hud-clockbar"></i></span>
+        </div>
+      </div>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="一時停止">
+        <span class="pause-glyph" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
+    <div class="boss-head">
+      <span class="boss-epithet">宵闇の主</span><b>ノクス</b><em id="boss-state"></em>
+    </div>
+    <div class="boss-track"><i id="boss-fill"></i></div>
+  </div>
+
+  <div id="banner" class="banner hidden" role="status" aria-live="polite"><span id="banner-text"></span></div>
+  <div id="hint" class="hint" aria-hidden="true">ドラッグで移動 ── 魔法は自動で放つ</div>
+
+  <!-- ====================== タイトル（森の掲示板） ====================== -->
+  <section id="screen-title" class="screen" data-hub="title" role="dialog" aria-modal="true" aria-labelledby="title-heading">
+    <div class="board board-title">
+      <div class="board-crest" aria-hidden="true"><i class="crest-moon"></i></div>
+      <div class="board-face">
+        <div class="board-main">
+          <h1 class="game-title" id="title-heading">
+            <span class="title-small">夜明けまでの</span>
+            <span class="title-big">魔法使い</span>
+          </h1>
+          <p class="title-best" id="title-best" hidden><span>最高記録</span><b id="title-best-score">0</b></p>
+        </div>
+        <div class="board-actions">
+          <button id="btn-start" class="plaque plaque-main" type="button">森へ踏み出す</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== ポーズ（同じ掲示板の小札） ====================== -->
+  <section id="screen-pause" class="screen hidden" data-hub="pause" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+    <div class="board board-compact">
+      <div class="board-crest" aria-hidden="true"><i class="crest-moon"></i></div>
+      <div class="board-face">
+        <div class="board-main">
+          <h2 class="board-title-sm" id="pause-heading">ひと休み</h2>
+        </div>
+        <div class="board-actions">
+          <button id="btn-resume" class="plaque plaque-main" type="button">つづける</button>
+          <button id="btn-sound" class="plaque plaque-small" type="button" aria-pressed="false">音：ON</button>
+          <button id="btn-quit" class="plaque plaque-small" type="button">タイトルへ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== リザルト（同じ掲示板に留めた記録紙） ====================== -->
+  <section id="screen-result" class="screen hidden" data-hub="result" role="dialog" aria-modal="true" aria-labelledby="result-heading">
+    <div class="board board-record">
+      <div class="board-crest" aria-hidden="true"><i class="crest-moon"></i></div>
+      <div class="board-face">
+        <div class="board-main">
+          <p class="board-kicker" id="result-kicker" hidden></p>
+          <h2 class="board-title-sm" id="result-heading">夜明けの森</h2>
+          <p class="result-sub" id="result-sub" hidden></p>
+          <div class="record-sheet">
+            <span class="record-tape" aria-hidden="true"></span>
+            <div class="record-new" id="result-new" hidden>✦ 新記録 ✦</div>
+            <dl class="stats">
+              <div><dt>生き延びた時間</dt><dd id="result-time">3:00</dd></div>
+              <div><dt>倒した魔物</dt><dd><span id="result-kills">0</span> 体</dd></div>
+              <div><dt>おぼえた技</dt><dd id="result-skills">火球 Lv.1</dd></div>
+              <div class="stats-score"><dt>スコア</dt><dd id="result-score">0</dd></div>
+              <div class="stats-best"><dt>最高記録</dt><dd id="result-best">0</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="board-actions">
+          <button id="btn-retry" class="plaque plaque-main" type="button">もう一度、夜へ</button>
+          <button id="btn-home" class="plaque plaque-small" type="button">タイトルへ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== レベルアップ（星の記憶を選ぶ） ====================== -->
+  <section id="screen-levelup" class="levelup hidden" role="dialog" aria-modal="true" aria-labelledby="levelup-heading">
+    <div class="levelup-inner">
+      <p class="levelup-kicker">星の導き</p>
+      <h2 id="levelup-heading">記憶をひとつ</h2>
+      <p class="levelup-sub"><span id="levelup-lv">Lv.2</span> 夜は止まっている</p>
+      <div id="levelup-cards" class="levelup-cards"></div>
+    </div>
+  </section>
+
+  <!-- ====================== チート（デバッグ）画面 ====================== -->
+  <!-- タイトル画面の左上・右上すみを素早く5回タップ／クリックすると開く -->
+  <button id="cheat-corner-l" class="cheat-hotspot left" type="button" tabindex="-1" aria-hidden="true"></button>
+  <button id="cheat-corner-r" class="cheat-hotspot right" type="button" tabindex="-1" aria-hidden="true"></button>
+  <button id="btn-cheat" class="cheat-fab hidden" type="button" aria-label="デバッグ画面を開く">DEBUG</button>
+
+  <section id="screen-cheat" class="cheat-screen hidden" role="dialog" aria-modal="true" aria-labelledby="cheat-heading">
+    <div class="cheat-window">
+      <header class="cheat-head">
+        <div>
+          <p class="cheat-kicker">DEBUG CONSOLE</p>
+          <h2 id="cheat-heading">夜の理をいじる</h2>
+        </div>
+        <button id="cheat-close" class="cheat-x" type="button" aria-label="デバッグ画面を閉じる">×</button>
+      </header>
+      <div class="cheat-tabs" role="tablist" aria-label="デバッグ項目">
+        <button class="cheat-tab on" data-tab="power" role="tab" aria-selected="true" type="button">能力</button>
+        <button class="cheat-tab" data-tab="skills" role="tab" aria-selected="false" type="button">スキル</button>
+        <button class="cheat-tab" data-tab="world" role="tab" aria-selected="false" type="button">世界</button>
+        <button class="cheat-tab" data-tab="actions" role="tab" aria-selected="false" type="button">実行</button>
+      </div>
+      <div id="cheat-body" class="cheat-body">
+        <div class="cheat-panel on" data-panel="power">
+          <div class="cheat-row cheat-check">
+            <label class="cheat-label" for="ch-god">無敵<small>被ダメージを受けない</small></label>
+            <input type="checkbox" id="ch-god">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-maxhp">最大HP <b id="out-maxhp">6</b></label>
+            <input type="range" id="ch-maxhp" min="1" max="8" step="1" value="6">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-hp">HP <b id="out-hp">6</b></label>
+            <input type="range" id="ch-hp" min="1" max="8" step="1" value="6">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-level">レベル <b id="out-level">1</b></label>
+            <input type="range" id="ch-level" min="1" max="30" step="1" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-damage">攻撃力倍率 <b id="out-damage">×1</b></label>
+            <input type="range" id="ch-damage" min="0.5" max="20" step="0.5" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-atkspeed">攻撃速度倍率 <b id="out-atkspeed">×1</b></label>
+            <input type="range" id="ch-atkspeed" min="0.25" max="5" step="0.25" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-movespeed">移動速度倍率 <b id="out-movespeed">×1</b></label>
+            <input type="range" id="ch-movespeed" min="0.5" max="5" step="0.25" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-pickup">回収範囲倍率 <b id="out-pickup">×1</b></label>
+            <input type="range" id="ch-pickup" min="1" max="10" step="0.5" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-xp">経験値倍率 <b id="out-xp">×1</b></label>
+            <input type="range" id="ch-xp" min="1" max="20" step="1" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-timescale">時間の流れ <b id="out-timescale">×1</b></label>
+            <input type="range" id="ch-timescale" min="0.25" max="4" step="0.25" value="1">
+          </div>
+        </div>
+
+        <div class="cheat-panel" data-panel="skills">
+          <div class="cheat-skill-btns">
+            <button id="cheat-skill-max" class="cheat-btn mini" type="button">全スキル最大</button>
+            <button id="cheat-skill-zero" class="cheat-btn mini" type="button">全スキル0</button>
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-fire">火球 <small>威力／Lv3・5で連弾</small> <b id="out-skill-fire">1</b></label>
+            <input type="range" id="ch-skill-fire" min="0" max="5" step="1" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-ice">氷結 <small>敵の移動速度低下</small> <b id="out-skill-ice">0</b></label>
+            <input type="range" id="ch-skill-ice" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-lightning">雷撃 <small>連鎖攻撃</small> <b id="out-skill-lightning">0</b></label>
+            <input type="range" id="ch-skill-lightning" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-spirit">精霊 <small>周囲を旋回して攻撃</small> <b id="out-skill-spirit">0</b></label>
+            <input type="range" id="ch-skill-spirit" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-homing">ホーミング魔法 <small>虹・貫通</small> <b id="out-skill-homing">0</b></label>
+            <input type="range" id="ch-skill-homing" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-rune">魔法陣 <small>足元設置・遅れ爆発</small> <b id="out-skill-rune">0</b></label>
+            <input type="range" id="ch-skill-rune" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-barrier">バリア <small>CT制の防御結界</small> <b id="out-skill-barrier">0</b></label>
+            <input type="range" id="ch-skill-barrier" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-swift">俊足 <small>移動速度・残像アップ</small> <b id="out-skill-swift">0</b></label>
+            <input type="range" id="ch-skill-swift" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-skill-magnet">吸引 <small>結晶の回収範囲アップ</small> <b id="out-skill-magnet">0</b></label>
+            <input type="range" id="ch-skill-magnet" min="0" max="5" step="1" value="0">
+          </div>
+        </div>
+
+        <div class="cheat-panel" data-panel="world">
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-time">経過時間 <b id="out-time">0:00</b></label>
+            <input type="range" id="ch-time" min="0" max="240" step="1" value="0">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-spawnmul">敵の出現量 <b id="out-spawnmul">×1</b></label>
+            <input type="range" id="ch-spawnmul" min="0" max="5" step="0.25" value="1">
+          </div>
+          <div class="cheat-row">
+            <label class="cheat-label" for="ch-enemyspeed">敵の移動速度 <b id="out-enemyspeed">×1</b></label>
+            <input type="range" id="ch-enemyspeed" min="0" max="3" step="0.1" value="1">
+          </div>
+          <div class="cheat-row cheat-check">
+            <label class="cheat-label" for="ch-freezetime">タイマー停止<small>夜の進行（ボス／夜明け）を止める</small></label>
+            <input type="checkbox" id="ch-freezetime">
+          </div>
+          <div class="cheat-row cheat-check">
+            <label class="cheat-label" for="ch-lowfx">低画質（LowFx）<small>霧と一部の演出を省略</small></label>
+            <input type="checkbox" id="ch-lowfx">
+          </div>
+        </div>
+
+        <div class="cheat-panel" data-panel="actions">
+          <p class="cheat-note title-only-note">実行ボタンはゲーム開始後（チート実行中）に使えます。</p>
+          <div class="cheat-actions">
+            <button id="act-heal" class="cheat-btn mini cheat-live-only" type="button">HP全回復</button>
+            <button id="act-levelup" class="cheat-btn mini cheat-live-only" type="button">レベルアップ画面</button>
+            <button id="act-boss" class="cheat-btn mini cheat-live-only" type="button">ボス出現</button>
+            <button id="act-dawn" class="cheat-btn mini cheat-live-only" type="button">夜明け</button>
+            <button id="act-killboss" class="cheat-btn mini cheat-live-only" type="button">ボス討伐（クリア）</button>
+            <button id="act-die" class="cheat-btn mini danger cheat-live-only" type="button">ゲームオーバー</button>
+            <button id="act-score" class="cheat-btn mini cheat-live-only" type="button">スコア +1000</button>
+            <button id="act-clearenemies" class="cheat-btn mini cheat-live-only" type="button">雑魚と弾を消す</button>
+          </div>
+          <div class="cheat-spawn-row">
+            <select id="ch-enemy-type" class="cheat-select cheat-live-only" aria-label="湧かせる魔物の種類">
+              <option value="mix">おまかせ</option>
+              <option value="slime">月影スライム</option>
+              <option value="bat">夜羽コウモリ</option>
+              <option value="wisp">鬼火</option>
+              <option value="wolf">影狼</option>
+              <option value="thorn">茨の小鬼</option>
+              <option value="wraith">夜霧の霊</option>
+              <option value="treant">古樹の魔像</option>
+            </select>
+            <input id="ch-enemy-count" class="cheat-num cheat-live-only" type="number" min="1" max="30" step="1" value="6" aria-label="出現させる数">
+            <button id="act-spawn" class="cheat-btn mini cheat-live-only" type="button">出現</button>
+          </div>
+        </div>
+      </div>
+      <p id="cheat-status" class="cheat-status" role="status"></p>
+      <footer class="cheat-foot">
+        <button id="cheat-reset" class="cheat-btn ghost" type="button">初期値に戻す</button>
+        <button id="cheat-primary" class="cheat-btn main" type="button">チートで開始</button>
+      </footer>
+    </div>
+  </section>
+
+  <div id="fatal" class="fatal hidden" role="alert">
+    <div class="fatal-face">
+      <h2>夜の森が開けない</h2>
+      <p id="fatal-msg">WebGL2 に対応したブラウザでお試しください。</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/logic.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/engine.js" defer></script>
+<script src="js/render.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
