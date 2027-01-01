@@ -1,0 +1,461 @@
+/* =========================================================================
+   UI SKIN LAYER — generated pixel-art HUD/UI artwork (assets/ui/*.svg).
+   The look of every panel, button, gauge and tag comes from PNG artwork
+   produced with the image generation tool (then cropped / 9-sliced).
+   This file only attaches those images, keeps responsive placement, and
+   handles typography; no CSS gradients, drawn borders, rounded corners or
+   box-shadow art is used for the UI below.
+   ========================================================================= */
+
+/* ------------------------------- HUD ---------------------------------- */
+.hud-pill {
+  background: url("assets/ui/hud_slot.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 13px;
+}
+.hud-pill.hud-name, .hud-pill.hud-stock-mini { padding: 3px 6px; gap: 1px; }
+.hud-timer.is-sky { background-image: url("assets/ui/hud_slot_sky.svg"); border: 0; }
+.hud-timer.is-warn { background-image: url("assets/ui/hud_slot_warn.svg"); animation: none; }
+.hud-stocks.is-low { background-image: url("assets/ui/hud_slot_warn.svg"); animation: none; border: 0; }
+.hud-timer.is-sky .hud-label { color: #ffb36b; }
+.hud-timer.is-sky .hud-value { color: #ffd7a1; }
+.hud-pause,
+.icon-btn {
+  background: url("assets/ui/btn_square.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.hud-pause:active, .icon-btn:active { box-shadow: none; transform: translateY(2px); }
+.xp-mini {
+  background: url("assets/ui/gauge_track.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  height: 10px;
+  overflow: hidden;
+}
+.xp-mini i {
+  background-color: transparent;
+  background-image: url("assets/ui/gauge_cyan.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: width 0.18s linear;
+}
+.break-wrap {
+  background: url("assets/ui/hud_break.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 11px;
+}
+.break-bar {
+  background: transparent;
+  border: 0;
+  height: 8px;
+  overflow: hidden;
+}
+.break-bar i {
+  background-color: transparent;
+  background-image: url("assets/ui/gauge_cyan.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: width 0.12s linear;
+}
+.hud-room {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 9px;
+}
+.hud-alive { color: #ffe08a; }
+.spectate-tag {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 18px;
+}
+
+/* ------------------------------ BANNER -------------------------------- */
+#banner-sub {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border-radius: 0;
+  padding: 4px 16px;
+}
+
+/* --------------------------- TOUCH CONTROLS --------------------------- */
+.act-btn {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  padding: 0 2px 7px;
+  justify-content: flex-end;
+  gap: 0;
+  overflow: visible;
+  text-shadow: 0 1px 0 #071023, 1px 0 0 #071023, -1px 0 0 #071023, 0 -1px 0 #071023, 0 2px 0 #071023;
+}
+.act-btn.attack {
+  background: url("assets/ui/btn_slash.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+.act-btn.dash {
+  background: url("assets/ui/btn_dash.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  color: #2a1804;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+}
+.act-btn.attack .act-main { font-size: 19px; letter-spacing: 0.03em; }
+.act-btn.attack small { font-size: 10px; margin-top: 1px; }
+.act-btn.dash .act-main { font-size: 15px; }
+.act-btn.dash small { font-size: 9px; }
+.act-btn:active, .act-btn.is-down {
+  transform: translateY(3px) scale(0.97);
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+.act-btn.dash.is-cooling {
+  background: url("assets/ui/btn_dash_cool.svg") center / 100% 100% no-repeat;
+  filter: none;
+}
+.act-btn.dash.is-ready {
+  background: url("assets/ui/btn_dash_ready.svg") center / 100% 100% no-repeat;
+  animation: none;
+}
+.joystick .joy-base {
+  border: 0;
+  border-radius: 0;
+  background: url("assets/ui/joy_base.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  box-shadow: none;
+}
+.joy-base::before, .joy-base::after { display: none; }
+.joy-knob {
+  border: 0;
+  border-radius: 0;
+  background: url("assets/ui/joy_knob.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* ------------------------------ BUTTONS ------------------------------- */
+.btn {
+  background: url("assets/ui/btn_dark.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #f4f8ff;
+  text-shadow: 0 2px 0 #071023, 1px 0 0 #071023, -1px 0 0 #071023, 0 -1px 0 #071023;
+  padding: 10px 18px;
+}
+.btn.btn-primary { background-image: url("assets/ui/btn_blue.svg"); color: #fff; }
+.btn.btn-gold { background-image: url("assets/ui/btn_gold.svg"); color: #2b1804; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.btn.btn-cyan { background-image: url("assets/ui/btn_cyan.svg"); color: #fff; text-shadow: 0 2px 0 #071023, 1px 0 0 #071023, -1px 0 0 #071023, 0 -1px 0 #071023; }
+.btn.btn-ghost { background-image: url("assets/ui/btn_dark.svg"); color: #dbe7ff; }
+.btn.btn-scan { background-image: url("assets/ui/btn_square.svg"); padding: 0 8px; }
+.btn.diff-btn { background: url("assets/ui/btn_dark.svg") center / 100% 100% no-repeat; background-color: transparent; padding: 4px 2px; min-height: 44px; color: #dbe9ff; text-shadow: 0 2px 0 #071023; }
+.btn.diff-btn.is-on { background-image: url("assets/ui/btn_gold.svg"); color: #2b1804; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.btn.diff-btn:active { transform: translateY(2px); box-shadow: none; }
+.btn.upgrade-btn { background: url("assets/ui/btn_dark.svg") center / 100% 100% no-repeat; color: #f4f8ff; text-shadow: 0 2px 0 #071023, 1px 0 0 #071023, -1px 0 0 #071023, 0 -1px 0 #071023; }
+.btn.upgrade-btn:active { transform: translateY(2px); box-shadow: none; }
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(2px); box-shadow: none; }
+.btn:disabled { opacity: 0.45; filter: grayscale(0.6); }
+.btn:focus-visible, .icon-btn:focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
+
+/* --------------------------- INPUTS / TAGS ---------------------------- */
+.name-row input,
+#join-code {
+  background: url("assets/ui/input_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 16px;
+}
+.name-row input:focus,
+#join-code:focus {
+  border: 0;
+  background-image: url("assets/ui/input_plate_focus.svg");
+  outline: none;
+}
+.title-feats span {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 12px;
+}
+
+/* ------------------------------ PANELS -------------------------------- */
+.pixel-panel {
+  background: url("assets/ui/panel_skin.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.title-card {
+  background: url("assets/ui/panel_wide.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+.overlay-card {
+  background: url("assets/ui/panel_skin.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 24px 24px 20px;
+}
+.qr-card {
+  background: url("assets/ui/panel_skin.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 22px 24px 18px;
+}
+.lobby-roster {
+  background: url("assets/ui/input_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 12px;
+}
+.lobby-roster li {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 12px;
+}
+.lobby-roster li.is-empty {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  opacity: 0.42;
+}
+.lobby-wait {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 13px 16px;
+  animation: none;
+}
+.lobby-roster .rb {
+  background-color: transparent;
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  padding: 1px 6px;
+  border-radius: 0;
+  color: #ffe27a;
+}
+.lobby-roster .rb.host,
+.lobby-roster .rb.you {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  color: #ffe27a;
+  border-radius: 0;
+}
+.lobby-roster .rb.you { color: #8ff3ff; }
+
+/* ------------------------------ QR MODAL ------------------------------ */
+#qr-close,
+.qr-scan-top button {
+  background: url("assets/ui/btn_square.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.qr-frame {
+  background: #fff;
+  border-radius: 0;
+  box-shadow: none;
+}
+.qr-btns button,
+.qr-close2 {
+  background: url("assets/ui/btn_dark.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+}
+.qr-close2 { background-image: url("assets/ui/btn_cyan.svg"); color: #fff; }
+.qr-btns button:active, .qr-close2:active, #qr-close:active { transform: translateY(2px); }
+.qr-scan-frame {
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.44);
+}
+.qr-scan-line {
+  background: url("assets/ui/gauge_cyan.svg") center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+#qr-modal, .overlay, #screen-lobby, #qr-scan {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* --------------------------- RESULT / TOAST --------------------------- */
+.result-list li {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 12px;
+}
+.result-list li.is-winner {
+  background: url("assets/ui/tag_plate_win.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+}
+.toast {
+  background: url("assets/ui/toast_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 22px;
+}
+.toast[data-kind="error"] { border: 0; color: #ffd7d2; }
+
+/* ---------------------------- NAMETAGS -------------------------------- */
+.nametag {
+  background: url("assets/ui/tag_plate.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 12px;
+}
+.nametag.is-local {
+  background: url("assets/ui/tag_plate_local.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  padding: 5px 12px;
+  font-size: 12px;
+  gap: 4px;
+}
+.nametag.is-local .tag-you {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+.nametag .tag-name { display: none; }
+.nametag.is-local::after { display: none; }
+.nametag.is-hang,
+.nametag.is-local.is-hang {
+  background: url("assets/ui/tag_plate_hang.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+  animation: none;
+}
+.nametag.is-climb {
+  background: url("assets/ui/tag_plate_climb.svg") center / 100% 100% no-repeat;
+  background-color: transparent;
+  border: 0;
+}
+.nametag .tag-you {
+  background: url("assets/ui/btn_gold.svg") center / 100% 100% no-repeat;
+  border-radius: 0;
+  color: #2b1804;
+}
+.nametag.is-hang .tag-you { background-image: url("assets/ui/tag_plate_hang.svg"); color: #ffead2; }
+
+/* ----------------------- SMALL-SCREEN PADDINGS ------------------------ */
+@media (max-height: 760px) {
+  .title-card { padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+}
+@media (max-height: 640px) {
+  .title-card { padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 8px); gap: 5px; }
+  .overlay-card { padding: 18px 18px 14px; }
+  .lobby-panel { padding: 12px 14px 10px; }
+}
+@media (max-width: 340px) {
+  .title-card { padding-left: 10px; padding-right: 10px; }
+  .hud-pill { padding: 3px 5px; gap: 3px; }
+  .hud-pill.hud-name, .hud-pill.hud-stock-mini { padding: 2px 4px; }
+  .break-wrap { padding: 4px 8px; }
+  .act-btn.attack .act-main { font-size: 17px; }
+  .act-btn.dash .act-main { font-size: 14px; }
+  .diff-label { display: none; }
+}
+@media (max-height: 480px) {
+  .lobby-panel { padding: 10px 14px 8px; gap: 4px; }
+  .qr-card { padding: 14px 18px 12px; }
+  .overlay-card { padding: 16px 18px 12px; gap: 6px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .title-card { padding: 8px 12px; gap: 4px; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .title-card { padding: 16px 20px 14px; gap: 8px; }
+}
+
+/* Rivals / other players: stock hearts only, floating with no frame. */
+.nametag.is-rival,
+.nametag.is-rival.is-hang,
+.nametag.is-rival.is-climb {
+  background: none;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  padding: 0;
+  gap: 0;
+  line-height: 1;
+}
+.nametag.is-rival .tag-chip,
+.nametag.is-rival .tag-you,
+.nametag.is-rival .tag-name {
+  display: none;
+}
+/* Unified stock hearts: same pixel-art heart, size and colour for self & rivals. */
+.nametag .tag-pips,
+.nametag.is-rival .tag-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-size: 0;
+  line-height: 1;
+  letter-spacing: 0;
+  color: transparent;
+  text-shadow: none;
+}
+.nametag .tag-pips .heart-ico,
+.nametag.is-rival .tag-pips .heart-ico {
+  display: block;
+  flex: none;
+  width: 13px;
+  height: 12px;
+  background: url("assets/ui/heart.svg") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* QR scanning is unsupported on many devices; the scan trigger is hidden. */
+#btn-scan[hidden] { display: none !important; }
